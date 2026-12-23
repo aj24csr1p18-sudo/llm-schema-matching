@@ -12,8 +12,8 @@ The output is a partition $\mathcal{C}$ of the nodes into clusters, each cluster
 \end{itemize}
 The predicted link set is $L(\mathcal{C})=\{\{x,y\} : x\neq y \text{ in the same cluster}\}$. Pairwise matchers output a set of links that need not satisfy C2. We measure such violations as the fraction of link paths $x$--$y$--$z$ whose closing link $x$--$z$ is absent.
 
-The agent can consult a verifier, modelled as an oracle $\mathcal{O}$ that answers $\mathcal{O}(x,y,\kappa)\in\{\textsc{match},\textsc{no-match}\}$ for a pair and an optional context $\kappa$. Each call has a cost; we count calls, and for the real LLM we also report tokens and wall-clock time.
-$\mathcal{O}$ errs, at a rate that is substantial and unknown in advance. We model it as wrong with probability $\varepsilon$, independent of the pair (the \emph{independent} model), or as wrong consistently on a pair however often it is asked (the \emph{sticky} model, a pessimistic model of LLM errors).
+The agent can consult a verifier $\mathcal{M}$ that answers $\mathcal{M}(x,y,\kappa)\in\{\textsc{match},\textsc{no-match}\}$ for a pair and an optional context $\kappa$. Each call has a cost; we count calls, and for the real LLM we also report tokens and wall-clock time.
+$\mathcal{M}$ errs, at a rate that is substantial and unknown in advance. We model it as wrong with probability $\varepsilon$, independent of the pair (the \emph{independent} model), or as wrong consistently on a pair however often it is asked (the \emph{sticky} model, a pessimistic model of LLM errors).
 The verifier's true $\varepsilon$ is unknown to the method; it uses an estimate $\hat\varepsilon$ obtained on a development domain.
 
 The task is as follows: given a budget of $B$ calls, maximise the F1 of $L(\mathcal{C})$ against the gold links.
@@ -113,12 +113,12 @@ We compare the network policy with several ablations: \emph{margin} ranks by $u$
 \WHILE{$\text{spent}<B$ and unverified candidates remain}
   \STATE $P\leftarrow$ top-$b$ unverified candidates by $\pi$ (Eq.~\ref{eq:priority})
   \FORALL{$(x,y)\in P$ while $\text{spent}<B$}
-    \STATE $v\leftarrow\mathcal{O}(x,y)$; $\mathcal{V}[x,y]\leftarrow v$; $\text{spent}\mathrel{+}=1$
+    \STATE $v\leftarrow\mathcal{M}(x,y)$; $\mathcal{V}[x,y]\leftarrow v$; $\text{spent}\mathrel{+}=1$
     \STATE $s(x,y)\leftarrow$ shift by Eq.~\eqref{eq:soft}
   \ENDFOR
   \STATE $\mathcal{C}\leftarrow\textsc{Infer}(s,\tau)$
   \FORALL{$(x,y)\in\mathcal{V}$ contradicted by $\mathcal{C}$, not yet re-asked, while $\text{spent}<B$}
-    \STATE re-ask $\mathcal{O}(x,y,\text{conflict})$; update $s(x,y)$ by Eq.~\eqref{eq:soft}; $\text{spent}\mathrel{+}=1$
+    \STATE re-ask $\mathcal{M}(x,y,\text{conflict})$; update $s(x,y)$ by Eq.~\eqref{eq:soft}; $\text{spent}\mathrel{+}=1$
   \ENDFOR
   \STATE $\mathcal{C}\leftarrow\textsc{Infer}(s,\tau)$
 \ENDWHILE

@@ -44,18 +44,18 @@ Calibration transfers well to ChEMBL (ECE 0.036, against 0.042 on dev) and rough
 
 \subsection{Q2: using a noisy verifier (simulation)}
 \label{sec:q2}
-To study verdict handling and query policies under controlled noise, we first replace the LLM with simulated oracles of error rate $p$, as in matching-network evaluations. The method always assumes $\hat\varepsilon=0.1$, whatever the true $p$.
+To study verdict handling and query policies under controlled noise, we first replace the LLM with simulated verifiers of error rate $p$, as in matching-network evaluations. The method always assumes $\hat\varepsilon=0.1$, whatever the true $p$.
 These are simulations, not LLM results. Table~\ref{tab:sim} reports $p=0.1$, with base scorer Eq.~\eqref{eq:score}, $k\in\{5,10\}$ and five seeds (ten networks per domain).
 
 \begin{table}[t]
-\caption{SIMULATED oracle, error rate $p=0.1$ (independent errors, or sticky where stated). Link F1 against the number of verifier calls $B$. Number of networks in parentheses.}
+\caption{SIMULATED verifier, error rate $p=0.1$ (independent errors, or sticky where stated). Link F1 against the number of verifier calls $B$. Number of networks in parentheses.}
 \label{tab:sim}
 \centering\scriptsize\setlength{\tabcolsep}{3pt}
 \resizebox{\columnwidth}{!}{\input{tables/tab_sim_p10}}
 \end{table}
 
-Hard constraints from a noisy oracle hurt, and more so as the budget grows. At $p=0.1$, using verdicts as must-link and cannot-link constraints lowers F1 from 0.934 to 0.808 on TPC-DI, from 0.981 to 0.834 on ChEMBL, and from 0.897 to 0.856 on OpenData at $B=200$. Each wrong verdict is propagated and cannot be undone.
-With a perfect oracle ($p=0$), hard constraints do work: on TPC-DI F1 rises from 0.934 to 0.976 at $B=100$ (Table~S1 in the supplementary material). Treating noisy verdicts as correct, not network propagation itself, is what fails under noise.
+Hard constraints from a noisy verifier hurt, and more so as the budget grows. At $p=0.1$, using verdicts as must-link and cannot-link constraints lowers F1 from 0.934 to 0.808 on TPC-DI, from 0.981 to 0.834 on ChEMBL, and from 0.897 to 0.856 on OpenData at $B=200$. Each wrong verdict is propagated and cannot be undone.
+With a perfect verifier ($p=0$), hard constraints do work: on TPC-DI F1 rises from 0.934 to 0.976 at $B=100$ (Table~S1 in the supplementary material). Treating noisy verdicts as correct, not network propagation itself, is what fails under noise.
 
 Soft updates are robust. With the same verdicts, soft updates (Eq.~\ref{eq:soft}) improve F1 monotonically with budget on TPC-DI (0.934 to 0.980 at $B=200$) and ChEMBL (0.981 to 0.995), and on OpenData (0.897 to 0.916).
 At $B=100$, soft/network is better than hard/network on all three domains (paired Wilcoxon over 10 networks, $p=0.002$ in each domain).
@@ -65,7 +65,7 @@ Margin and top-score selection often do not change F1 at all: they spend the bud
 
 Propagation is what turns verdicts into gains. Without propagation, each table pair is decided independently on the updated scores, and verdicts barely change F1: it stays at 0.951 on TPC-DI and moves from 0.977 to 0.981 on ChEMBL at $B=200$ ($p=0.1$). One soft update rarely moves a score across the pairwise decision boundary. Within the network, the same update changes average linkages and therefore whole clusters.
 
-Correlated errors reduce the gain, and can remove it. With a sticky oracle, which repeats a wrong answer when re-asked, soft/network still improves on no verification on TPC-DI (0.968 at $B=200$, against 0.980 with independent errors) and ChEMBL (0.989). On OpenData the gain disappears: F1 is 0.900 at $B=200$ with $p=0.1$, against 0.897 without verification, and at $p=0.2$ the sticky oracle lowers it to 0.886.
+Correlated errors reduce the gain, and can remove it. With a sticky verifier, which repeats a wrong answer when re-asked, soft/network still improves on no verification on TPC-DI (0.968 at $B=200$, against 0.980 with independent errors) and ChEMBL (0.989). On OpenData the gain disappears: F1 is 0.900 at $B=200$ with $p=0.1$, against 0.897 without verification, and at $p=0.2$ the sticky verifier lowers it to 0.886.
 The check step helps when errors are independent and the verifier is noisier: at $p=0.2$ on TPC-DI, F1 at $B=200$ is 0.971 with it and 0.948 without (Table~S2 in the supplementary material).
 
 \subsection{Q3: real open-weight LLMs as verifier}

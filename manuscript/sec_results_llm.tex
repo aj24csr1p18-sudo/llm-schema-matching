@@ -1,4 +1,4 @@
-We now replace the simulated oracle with a real open-weight LLM. The runs use three sizes of the same family, Qwen2.5-3B-, 7B- and 14B-Instruct, all 4-bit quantized and run locally on CPU (Section~\ref{sec:setup}). The 14B model is the largest that fits in the 15\,GB of memory available to us.
+We now replace the simulated verifier with a real open-weight LLM. The runs use three sizes of the same family, Qwen2.5-3B-, 7B- and 14B-Instruct, all 4-bit quantized and run locally on CPU (Section~\ref{sec:setup}). The 14B model is the largest that fits in the 15\,GB of memory available to us.
 
 The verifier is much less reliable on the pairs a policy selects. Table~\ref{tab:llmdev} reports the error rates of both models on the development domain.
 On a balanced random sample of candidate pairs, the 3B model has a false-positive rate of 0.23 and the 7B model of 0.06; neither rejects a true match.

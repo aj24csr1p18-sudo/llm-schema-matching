@@ -1,4 +1,4 @@
-# Consistency-Guided Verification with Noisy LLM Oracles for Multi-Source Schema Matching
+# Consistency-Guided Multi-Source Schema Matching with Noisy LLM Verifiers
 
 Code, data artefacts and manuscript source for the article by Jaya Prakash Arjarapu and Radha Krishna Pisipati
 (National Institute of Technology Warangal). Corresponding author: Jaya Prakash Arjarapu.

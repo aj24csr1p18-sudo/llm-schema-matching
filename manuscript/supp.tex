@@ -15,7 +15,7 @@
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\thesection}{S\arabic{section}}
 \begin{document}
-\title{Supplementary Material for ``Consistency-Guided Verification with Noisy LLM Oracles for Multi-Source Schema Matching''}
+\title{Supplementary Material for ``Consistency-Guided Multi-Source Schema Matching with Noisy LLM Verifiers''}
 \author{Jaya~Prakash~Arjarapu and Radha~Krishna~Pisipati}
 \maketitle
 \section{Verifier prompts}
@@ -30,13 +30,13 @@ Both prompts are used verbatim as the system message; the user message is the ev
 
 \section{Additional simulation results}
 \begin{table}[h]
-\caption{SIMULATED oracle, error rate $p=0$ (perfect verifier). Link F1 against the number of verifier calls $B$.}
+\caption{SIMULATED verifier, error rate $p=0$ (perfect verifier). Link F1 against the number of verifier calls $B$.}
 \label{tab:sim0}
 \centering\scriptsize\setlength{\tabcolsep}{3pt}
 \resizebox{\columnwidth}{!}{\input{tables/tab_sim_p0}}
 \end{table}
 \begin{table}[h]
-\caption{SIMULATED oracle, error rate $p=0.2$. Link F1 against the number of verifier calls $B$.}
+\caption{SIMULATED verifier, error rate $p=0.2$. Link F1 against the number of verifier calls $B$.}
 \label{tab:sim20}
 \centering\scriptsize\setlength{\tabcolsep}{3pt}
 \resizebox{\columnwidth}{!}{\input{tables/tab_sim_p20}}
