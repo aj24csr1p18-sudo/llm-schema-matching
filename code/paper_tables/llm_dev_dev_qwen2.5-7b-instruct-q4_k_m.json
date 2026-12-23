@@ -1,0 +1,14 @@
+{
+ "model": "qwen2.5-7b-instruct-q4_k_m",
+ "n": 200,
+ "parse_fail": 0,
+ "fpr": 0.06,
+ "fnr": 0.0,
+ "fpr_smoothed": 0.06862745098039216,
+ "fnr_smoothed": 0.00980392156862745,
+ "eps": 0.03,
+ "unique_calls": 200,
+ "llm_seconds": 4151.657178878784,
+ "in_tokens": 71378,
+ "out_tokens": 11433
+}

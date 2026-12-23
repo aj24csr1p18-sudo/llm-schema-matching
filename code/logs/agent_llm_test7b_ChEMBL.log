@@ -1,0 +1,17 @@
+tau 0.18 eps(dev, random sample) (0.06862745098039216, 0.00980392156862745) on-policy {'network': (0.7692307692307693, 0.015873015873015872)}
+ChEMBL 5 0 0 unique calls so far 0
+ChEMBL 5 0 25 unique calls so far 25
+ChEMBL 5 0 50 unique calls so far 50
+ChEMBL 5 1 0 unique calls so far 50
+ChEMBL 5 1 25 unique calls so far 82
+ChEMBL 5 1 50 unique calls so far 124
+ChEMBL 5 2 0 unique calls so far 124
+ChEMBL 5 2 25 unique calls so far 149
+ChEMBL 5 2 50 unique calls so far 174
+ChEMBL 5 3 0 unique calls so far 174
+ChEMBL 5 3 25 unique calls so far 199
+ChEMBL 5 3 50 unique calls so far 224
+ChEMBL 5 4 0 unique calls so far 224
+ChEMBL 5 4 25 unique calls so far 249
+ChEMBL 5 4 50 unique calls so far 274
+unique calls 274 llm seconds 2842.333168029785 in_tok 244166 out_tok 66435

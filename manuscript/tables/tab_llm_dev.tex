@@ -1,0 +1,16 @@
+\begin{tabular}{llrrrr}
+\toprule
+Model & Pairs & $n$ & pos/neg & FPR & FNR\\
+\midrule
+Qwen2.5-3B & random (balanced) & 200 & 100/100 & 0.23 & 0.00\\
+ & selected by network & 150 & 60/90 & 1.00 & 0.00\\
+ & selected by margin & 150 & 0/150 & 0.00 & --\\
+ & selected by random & 150 & 39/111 & 0.41 & 0.00\\
+\midrule
+Qwen2.5-7B & random (balanced) & 200 & 100/100 & 0.06 & 0.00\\
+ & selected by network & 150 & 61/89 & 0.78 & 0.00\\
+\midrule
+Qwen2.5-14B, strict prompt & random (balanced) & \multicolumn{4}{c}{not run}\\
+ & selected by network & 149 & 58/91 & 0.13 & 0.00\\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,4 @@
+network 5 0 calls 14
+network 5 1 calls 20
+network 5 2 calls 42
+network {'n': 150, 'pos': 59, 'neg': 91, 'fp': 9, 'fn': 0, 'fpr_smoothed': 0.10752688172043011, 'fnr_smoothed': 0.01639344262295082}

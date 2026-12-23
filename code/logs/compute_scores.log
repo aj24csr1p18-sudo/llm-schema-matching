@@ -1,0 +1,154 @@
+exists results/scores/TPC-DI/ours_evid.pkl
+exists results/scores/TPC-DI/name.pkl
+exists results/scores/TPC-DI/serial.pkl
+exists results/scores/TPC-DI/overlap.pkl
+TPC-DI valentine_coma 20.3s 630
+TPC-DI valentine_simflood 176.6s 630
+TPC-DI valentine_jaccard 325.4s 630
+TPC-DI valentine_distribution 460.9s 630
+TPC-DI valentine_coma_inst 313.9s 630
+TPC-DI valentine_cupid 34.2s 630
+exists results/scores/OpenData/ours_evid.pkl
+exists results/scores/OpenData/name.pkl
+exists results/scores/OpenData/serial.pkl
+exists results/scores/OpenData/overlap.pkl
+OpenData valentine_coma 96.1s 630
+OpenData valentine_simflood 1968.2s 630
+OpenData valentine_jaccard 162.1s 630
+concurrent.futures.process._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/concurrent/futures/process.py", line 255, in _process_worker
+    r = call_item.fn(*call_item.args, **call_item.kwargs)
+  File "/usr/local/lib/python3.13/concurrent/futures/process.py", line 204, in _process_chunk
+    return [fn(*args) for args in chunk]
+            ~~^^^^^^^
+  File "/tmp/work/repo/scripts/compute_scores.py", line 23, in _valentine_job
+    M = scorers.valentine_matrix(_POOL[a].df, _POOL[b].df, method)
+  File "/tmp/work/repo/msm/scorers.py", line 64, in valentine_matrix
+    r = valentine_match([dfA, dfB], m, df_names=["A", "B"])
+  File "/tmp/venv/lib/python3.13/site-packages/valentine/__init__.py", line 161, in valentine_match
+    raw_matches = matcher.get_matches_batch(tables)
+  File "/tmp/venv/lib/python3.13/site-packages/valentine/algorithms/distribution_based/distribution_based.py", line 90, in get_matches_batch
+    return self.__ingest_and_match(tables, table_order)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/venv/lib/python3.13/site-packages/valentine/algorithms/distribution_based/distribution_based.py", line 129, in __ingest_and_match
+    matches = self.__find_matches(tmp_folder_path, table_order)
+  File "/tmp/venv/lib/python3.13/site-packages/valentine/algorithms/distribution_based/distribution_based.py", line 188, in __find_matches
+    results.append(discovery.correlation_clustering_pulp(components, edges))
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/tmp/venv/lib/python3.13/site-packages/valentine/algorithms/distribution_based/discovery.py", line 277, in correlation_clustering_pulp
+    opt_model.solve(COIN_CMD(msg=False, options=["RandomS", "42"]))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/venv/lib/python3.13/site-packages/pulp/core/lp_problem.py", line 915, in solve
+    return solver.solve(self, **kwargs)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/tmp/venv/lib/python3.13/site-packages/pulp/apis/core.py", line 234, in solve
+    return self.actualSolve(lp, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/tmp/venv/lib/python3.13/site-packages/pulp/apis/coin.py", line 169, in actualSolve
+    status, has_solution = self.solve_CBC(lp, **kwargs)
+                           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/tmp/venv/lib/python3.13/site-packages/pulp/apis/coin.py", line 262, in solve_CBC
+    raise PulpSolverError(
+    ...<2 lines>...
+    )
+pulp.apis.core.PulpSolverError: Pulp: Error while trying to execute, use msg=True for more details/tmp/venv/lib/python3.13/site-packages/cbcbox/cbc_dist_avx2/bin/cbc
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/tmp/work/repo/scripts/compute_scores.py", line 61, in <module>
+    main(sys.argv[1], sys.argv[2:])
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/work/repo/scripts/compute_scores.py", line 40, in main
+    for key, M, dt in ex.map(_valentine_job, [(a, b, mname) for a, b in pairs], chunksize=4):
+                      ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/concurrent/futures/process.py", line 621, in _chain_from_iterable_of_lists
+    for element in iterable:
+                   ^^^^^^^^
+  File "/usr/local/lib/python3.13/concurrent/futures/_base.py", line 625, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.13/concurrent/futures/_base.py", line 318, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "/usr/local/lib/python3.13/concurrent/futures/_base.py", line 460, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+pulp.apis.core.PulpSolverError: Pulp: Error while trying to execute, use msg=True for more details/tmp/venv/lib/python3.13/site-packages/cbcbox/cbc_dist_avx2/bin/cbc
+exists results/scores/ChEMBL/ours_evid.pkl
+exists results/scores/ChEMBL/name.pkl
+exists results/scores/ChEMBL/serial.pkl
+exists results/scores/ChEMBL/overlap.pkl
+ChEMBL valentine_coma 80.1s 630
+ChEMBL valentine_simflood 377.1s 630
+ChEMBL valentine_jaccard 160.3s 630
+concurrent.futures.process._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/concurrent/futures/process.py", line 255, in _process_worker
+    r = call_item.fn(*call_item.args, **call_item.kwargs)
+  File "/usr/local/lib/python3.13/concurrent/futures/process.py", line 204, in _process_chunk
+    return [fn(*args) for args in chunk]
+            ~~^^^^^^^
+  File "/tmp/work/repo/scripts/compute_scores.py", line 23, in _valentine_job
+    M = scorers.valentine_matrix(_POOL[a].df, _POOL[b].df, method)
+  File "/tmp/work/repo/msm/scorers.py", line 64, in valentine_matrix
+    r = valentine_match([dfA, dfB], m, df_names=["A", "B"])
+  File "/tmp/venv/lib/python3.13/site-packages/valentine/__init__.py", line 161, in valentine_match
+    raw_matches = matcher.get_matches_batch(tables)
+  File "/tmp/venv/lib/python3.13/site-packages/valentine/algorithms/distribution_based/distribution_based.py", line 90, in get_matches_batch
+    return self.__ingest_and_match(tables, table_order)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/venv/lib/python3.13/site-packages/valentine/algorithms/distribution_based/distribution_based.py", line 129, in __ingest_and_match
+    matches = self.__find_matches(tmp_folder_path, table_order)
+  File "/tmp/venv/lib/python3.13/site-packages/valentine/algorithms/distribution_based/distribution_based.py", line 188, in __find_matches
+    results.append(discovery.correlation_clustering_pulp(components, edges))
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/tmp/venv/lib/python3.13/site-packages/valentine/algorithms/distribution_based/discovery.py", line 277, in correlation_clustering_pulp
+    opt_model.solve(COIN_CMD(msg=False, options=["RandomS", "42"]))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/venv/lib/python3.13/site-packages/pulp/core/lp_problem.py", line 915, in solve
+    return solver.solve(self, **kwargs)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/tmp/venv/lib/python3.13/site-packages/pulp/apis/core.py", line 234, in solve
+    return self.actualSolve(lp, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/tmp/venv/lib/python3.13/site-packages/pulp/apis/coin.py", line 169, in actualSolve
+    status, has_solution = self.solve_CBC(lp, **kwargs)
+                           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/tmp/venv/lib/python3.13/site-packages/pulp/apis/coin.py", line 262, in solve_CBC
+    raise PulpSolverError(
+    ...<2 lines>...
+    )
+pulp.apis.core.PulpSolverError: Pulp: Error while trying to execute, use msg=True for more details/tmp/venv/lib/python3.13/site-packages/cbcbox/cbc_dist_avx2/bin/cbc
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/tmp/work/repo/scripts/compute_scores.py", line 61, in <module>
+    main(sys.argv[1], sys.argv[2:])
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/work/repo/scripts/compute_scores.py", line 40, in main
+    for key, M, dt in ex.map(_valentine_job, [(a, b, mname) for a, b in pairs], chunksize=4):
+                      ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/concurrent/futures/process.py", line 621, in _chain_from_iterable_of_lists
+    for element in iterable:
+                   ^^^^^^^^
+  File "/usr/local/lib/python3.13/concurrent/futures/_base.py", line 625, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.13/concurrent/futures/_base.py", line 318, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "/usr/local/lib/python3.13/concurrent/futures/_base.py", line 460, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+pulp.apis.core.PulpSolverError: Pulp: Error while trying to execute, use msg=True for more details/tmp/venv/lib/python3.13/site-packages/cbcbox/cbc_dist_avx2/bin/cbc

@@ -1,0 +1,32 @@
+\begin{tabular}{llrrrrr}
+\toprule
+Domain & Configuration & $B$=0 & $B$=20 & $B$=50 & $B$=100 & $B$=200\\
+\midrule
+\multirow{8}{*}{TPC-DI (dev) (10)} & hard / network & 0.934 & 0.943 & 0.911 & 0.880 & 0.808\\
+ & soft / network & 0.934 & 0.952 & 0.960 & 0.968 & 0.980\\
+ & soft / network / no-selfcorrect & 0.934 & 0.955 & 0.957 & 0.960 & 0.955\\
+ & soft / network / no-propagation & 0.951 & 0.951 & 0.951 & 0.951 & 0.951\\
+ & soft / margin & 0.934 & 0.934 & 0.934 & 0.934 & 0.930\\
+ & soft / random & 0.934 & 0.940 & 0.945 & 0.934 & 0.948\\
+ & soft / topscore & 0.934 & 0.934 & 0.934 & 0.934 & 0.952\\
+ & soft / network / sticky & 0.934 & 0.947 & 0.962 & 0.961 & 0.968\\
+\midrule
+\multirow{8}{*}{ChEMBL (10)} & hard / network & 0.981 & 0.972 & 0.941 & 0.916 & 0.834\\
+ & soft / network & 0.981 & 0.992 & 0.995 & 0.996 & 0.995\\
+ & soft / network / no-selfcorrect & 0.981 & 0.991 & 0.993 & 0.995 & 0.996\\
+ & soft / network / no-propagation & 0.977 & 0.978 & 0.979 & 0.979 & 0.981\\
+ & soft / margin & 0.981 & 0.984 & 0.986 & 0.992 & 0.996\\
+ & soft / random & 0.981 & 0.986 & 0.984 & 0.991 & 0.985\\
+ & soft / topscore & 0.981 & 0.981 & 0.981 & 0.981 & 0.981\\
+ & soft / network / sticky & 0.981 & 0.994 & 0.989 & 0.989 & 0.989\\
+\midrule
+\multirow{8}{*}{OpenData (10)} & hard / network & 0.897 & 0.891 & 0.879 & 0.862 & 0.856\\
+ & soft / network & 0.897 & 0.898 & 0.904 & 0.905 & 0.916\\
+ & soft / network / no-selfcorrect & 0.897 & 0.904 & 0.899 & 0.907 & 0.908\\
+ & soft / network / no-propagation & 0.874 & 0.874 & 0.874 & 0.874 & 0.874\\
+ & soft / margin & 0.897 & 0.897 & 0.897 & 0.897 & 0.897\\
+ & soft / random & 0.897 & 0.897 & 0.894 & 0.892 & 0.896\\
+ & soft / topscore & 0.897 & 0.897 & 0.897 & 0.897 & 0.897\\
+ & soft / network / sticky & 0.897 & 0.890 & 0.896 & 0.890 & 0.900\\
+\bottomrule
+\end{tabular}

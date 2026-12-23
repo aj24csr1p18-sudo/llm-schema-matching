@@ -1,0 +1,18 @@
+{
+ "model": "claude-sonnet-5-6",
+ "prompt": "v2",
+ "set": "results/agent_llm/dev_hardset.json",
+ "n": 150,
+ "pos": 61,
+ "neg": 89,
+ "fp": 7,
+ "fn": 0,
+ "fpr": 0.07865168539325842,
+ "fnr": 0.0,
+ "acc": 0.9533333333333334,
+ "new_calls": 150,
+ "llm_seconds": 318.5593707561493,
+ "in_tokens": 127568,
+ "out_tokens": 31778,
+ "no_answer": 0
+}

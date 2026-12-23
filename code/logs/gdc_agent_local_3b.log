@@ -1,0 +1,7 @@
+frac      0.00   0.10   0.25   0.50   1.00
+policy                                    
+all        NaN    NaN    NaN    NaN  0.575
+margin   0.509  0.527  0.551  0.587  0.575
+network  0.509  0.587  0.587  0.551  0.593
+random   0.509  0.511  0.533  0.549  0.575
+K-candidate recall ceiling: 0.868 n_items 167

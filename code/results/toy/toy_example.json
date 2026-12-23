@@ -1,0 +1,810 @@
+{
+ "note": "Hand-made toy tables, executed with the real code; not a benchmark result.",
+ "tau": 0.18,
+ "calibrator": {
+  "coef": 3.190037786681957,
+  "intercept": -1.8749004272845864
+ },
+ "profiles": {
+  "S1_CRM": [
+   {
+    "column": "cust_id",
+    "clean_name": "cust id",
+    "type": "numeric",
+    "top_values": [
+     "101",
+     "102",
+     "103"
+    ]
+   },
+   {
+    "column": "full_name",
+    "clean_name": "full name",
+    "type": "text",
+    "top_values": [
+     "Arun Nair",
+     "Asha Rao",
+     "John Dsouza"
+    ]
+   },
+   {
+    "column": "city",
+    "clean_name": "city",
+    "type": "text",
+    "top_values": [
+     "Chennai",
+     "Hyderabad",
+     "Kochi"
+    ]
+   },
+   {
+    "column": "phone",
+    "clean_name": "phone",
+    "type": "numeric",
+    "top_values": [
+     "9848011111",
+     "9848022222",
+     "9848033333"
+    ]
+   }
+  ],
+  "S2_Billing": [
+   {
+    "column": "customer_no",
+    "clean_name": "customer no",
+    "type": "numeric",
+    "top_values": [
+     "104",
+     "105",
+     "106"
+    ]
+   },
+   {
+    "column": "name",
+    "clean_name": "name",
+    "type": "text",
+    "top_values": [
+     "Arun Nair",
+     "Imran Khan",
+     "John Dsouza"
+    ]
+   },
+   {
+    "column": "town",
+    "clean_name": "town",
+    "type": "text",
+    "top_values": [
+     "Delhi",
+     "Kochi",
+     "Kolkata"
+    ]
+   },
+   {
+    "column": "amount_due",
+    "clean_name": "amount due",
+    "type": "numeric",
+    "top_values": [
+     "0",
+     "1200",
+     "150"
+    ]
+   }
+  ],
+  "S3_Support": [
+   {
+    "column": "client_ref",
+    "clean_name": "client ref",
+    "type": "numeric",
+    "top_values": [
+     "102",
+     "103",
+     "107"
+    ]
+   },
+   {
+    "column": "contact_person",
+    "clean_name": "contact person",
+    "type": "text",
+    "top_values": [
+     "Imran Khan",
+     "Kavya Reddy",
+     "Lata Joshi"
+    ]
+   },
+   {
+    "column": "location",
+    "clean_name": "location",
+    "type": "text",
+    "top_values": [
+     "Bhopal",
+     "Chennai",
+     "Delhi"
+    ]
+   },
+   {
+    "column": "mobile",
+    "clean_name": "mobile",
+    "type": "numeric",
+    "top_values": [
+     "9848000000",
+     "9848022222",
+     "9848033333"
+    ]
+   }
+  ]
+ },
+ "scores": {
+  "S1_CRM~S2_Billing": {
+   "rows": [
+    "cust_id",
+    "full_name",
+    "city",
+    "phone"
+   ],
+   "cols": [
+    "customer_no",
+    "name",
+    "town",
+    "amount_due"
+   ],
+   "score": [
+    [
+     0.559,
+     0.178,
+     0.113,
+     0.23
+    ],
+    [
+     0.178,
+     0.807,
+     0.372,
+     0.119
+    ],
+    [
+     0.123,
+     0.386,
+     0.861,
+     0.112
+    ],
+    [
+     0.416,
+     0.177,
+     0.082,
+     0.209
+    ]
+   ],
+   "channels": {
+    "name": [
+     [
+      0.2680000066757202,
+      0.31700000166893005,
+      0.12999999523162842,
+      0.1899999976158142
+     ],
+     [
+      0.1550000011920929,
+      0.5849999785423279,
+      0.18400000035762787,
+      0.11699999868869781
+     ],
+     [
+      0.14499999582767487,
+      0.296999990940094,
+      0.6069999933242798,
+      0.09200000017881393
+     ],
+     [
+      0.2619999945163727,
+      0.26600000262260437,
+      0.20399999618530273,
+      0.22200000286102295
+     ]
+    ],
+    "serial": [
+     [
+      0.5740000009536743,
+      0.44600000977516174,
+      0.28299999237060547,
+      0.2879999876022339
+     ],
+     [
+      0.44600000977516174,
+      0.8840000033378601,
+      0.4650000035762787,
+      0.296999990940094
+     ],
+     [
+      0.3070000112056732,
+      0.4819999933242798,
+      0.9100000262260437,
+      0.2800000011920929
+     ],
+     [
+      0.5199999809265137,
+      0.44200000166893005,
+      0.18400000035762787,
+      0.2619999945163727
+     ]
+    ],
+    "overlap": [
+     [
+      0.5,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.5,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.667,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    "type": [
+     [
+      1.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      0.0,
+      1.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      1.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ]
+   }
+  },
+  "S1_CRM~S3_Support": {
+   "rows": [
+    "cust_id",
+    "full_name",
+    "city",
+    "phone"
+   ],
+   "cols": [
+    "client_ref",
+    "contact_person",
+    "location",
+    "mobile"
+   ],
+   "score": [
+    [
+     0.514,
+     0.132,
+     0.108,
+     0.282
+    ],
+    [
+     0.108,
+     0.544,
+     0.378,
+     0.073
+    ],
+    [
+     0.117,
+     0.355,
+     0.739,
+     0.093
+    ],
+    [
+     0.247,
+     0.118,
+     0.129,
+     0.631
+    ]
+   ],
+   "channels": {
+    "name": [
+     [
+      0.20499999821186066,
+      0.2840000092983246,
+      0.2540000081062317,
+      0.18799999356269836
+     ],
+     [
+      0.20399999618530273,
+      0.38499999046325684,
+      0.17800000309944153,
+      0.12700000405311584
+     ],
+     [
+      0.15199999511241913,
+      0.1850000023841858,
+      0.4959999918937683,
+      0.2329999953508377
+     ],
+     [
+      0.15399999916553497,
+      0.29600000381469727,
+      0.32199999690055847,
+      0.6399999856948853
+     ]
+    ],
+    "serial": [
+     [
+      0.5590000152587891,
+      0.32899999618530273,
+      0.26899999380111694,
+      0.3529999852180481
+     ],
+     [
+      0.2709999978542328,
+      0.5960000157356262,
+      0.4729999899864197,
+      0.18199999630451202
+     ],
+     [
+      0.2919999957084656,
+      0.4429999887943268,
+      0.7990000247955322,
+      0.1459999978542328
+     ],
+     [
+      0.30799999833106995,
+      0.26499998569488525,
+      0.16300000250339508,
+      0.7059999704360962
+     ]
+    ],
+    "overlap": [
+     [
+      0.333,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.333,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.5,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.333
+     ]
+    ],
+    "type": [
+     [
+      1.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      0.0,
+      1.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      1.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ]
+   }
+  },
+  "S2_Billing~S3_Support": {
+   "rows": [
+    "customer_no",
+    "name",
+    "town",
+    "amount_due"
+   ],
+   "cols": [
+    "client_ref",
+    "contact_person",
+    "location",
+    "mobile"
+   ],
+   "score": [
+    [
+     0.574,
+     0.15,
+     0.134,
+     0.288
+    ],
+    [
+     0.137,
+     0.646,
+     0.437,
+     0.098
+    ],
+    [
+     0.101,
+     0.348,
+     0.686,
+     0.066
+    ],
+    [
+     0.284,
+     0.081,
+     0.113,
+     0.191
+    ]
+   ],
+   "channels": {
+    "name": [
+     [
+      0.44200000166893005,
+      0.29899999499320984,
+      0.1979999989271164,
+      0.2669999897480011
+     ],
+     [
+      0.11699999868869781,
+      0.3230000138282776,
+      0.26499998569488525,
+      0.17299999296665192
+     ],
+     [
+      0.10300000011920929,
+      0.16699999570846558,
+      0.3889999985694885,
+      0.16500000655651093
+     ],
+     [
+      0.16099999845027924,
+      0.20200000703334808,
+      0.1459999978542328,
+      0.22300000488758087
+     ]
+    ],
+    "serial": [
+     [
+      0.6340000033378601,
+      0.375,
+      0.335999995470047,
+      0.36000001430511475
+     ],
+     [
+      0.34299999475479126,
+      0.7239999771118164,
+      0.546999990940094,
+      0.2460000067949295
+     ],
+     [
+      0.25200000405311584,
+      0.4350000023841858,
+      0.7739999890327454,
+      0.11599999666213989
+     ],
+     [
+      0.3540000021457672,
+      0.1899999976158142,
+      0.28200000524520874,
+      0.23800000548362732
+     ]
+    ],
+    "overlap": [
+     [
+      0.333,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.333,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.333,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    "type": [
+     [
+      1.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      0.0,
+      1.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      1.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ]
+   }
+  }
+ },
+ "pairwise": {
+  "links": [
+   "S1.city -- S2.town",
+   "S1.city -- S3.location",
+   "S1.cust_id -- S2.customer_no",
+   "S1.cust_id -- S3.client_ref",
+   "S1.full_name -- S2.name",
+   "S1.full_name -- S3.contact_person",
+   "S1.phone -- S2.amount_due",
+   "S1.phone -- S3.mobile",
+   "S2.amount_due -- S3.mobile",
+   "S2.customer_no -- S3.client_ref",
+   "S2.name -- S3.contact_person",
+   "S2.town -- S3.location"
+  ],
+  "prf": {
+   "tp": 10,
+   "n_pred": 12,
+   "n_gold": 10,
+   "precision": 0.8333333333333334,
+   "recall": 1.0,
+   "f1": 0.9090909090909091
+  },
+  "violations": 0.0
+ },
+ "network": {
+  "links": [
+   "S1.city -- S2.town",
+   "S1.city -- S3.location",
+   "S1.cust_id -- S2.customer_no",
+   "S1.cust_id -- S3.client_ref",
+   "S1.full_name -- S2.name",
+   "S1.full_name -- S3.contact_person",
+   "S1.phone -- S2.amount_due",
+   "S1.phone -- S3.mobile",
+   "S2.amount_due -- S3.mobile",
+   "S2.customer_no -- S3.client_ref",
+   "S2.name -- S3.contact_person",
+   "S2.town -- S3.location"
+  ],
+  "prf": {
+   "tp": 10,
+   "n_pred": 12,
+   "n_gold": 10,
+   "precision": 0.8333333333333334,
+   "recall": 1.0,
+   "f1": 0.9090909090909091
+  },
+  "violations": 0.0
+ },
+ "gold": [
+  "S1.city -- S2.town",
+  "S1.city -- S3.location",
+  "S1.cust_id -- S2.customer_no",
+  "S1.cust_id -- S3.client_ref",
+  "S1.full_name -- S2.name",
+  "S1.full_name -- S3.contact_person",
+  "S1.phone -- S3.mobile",
+  "S2.customer_no -- S3.client_ref",
+  "S2.name -- S3.contact_person",
+  "S2.town -- S3.location"
+ ],
+ "eps_dev": [
+  0.13978494623655913,
+  0.016666666666666666
+ ],
+ "agent": {
+  "budget": 6,
+  "model": "qwen2.5-14b-instruct-q4_k_m",
+  "prompt": "v2",
+  "asks": [
+   {
+    "pair": "S1.full_name -- S2.customer_no",
+    "score_before": 0.178,
+    "card": "A column name: full_name (source: S1_CRM)\nA sample values: Arun Nair, Asha Rao, John Dsouza, Meena Iyer, Priya Shah, Ravi Kumar\nA type: text\n\nB column name: customer_no (source: S2_Billing)\nB sample values: 104, 105, 106, 107, 108, 109\nB type: numeric\nB numeric stats: mean=106.5 std=1.708 median=106.5 min=104 max=109\n\nvalue_overlap (shared distinct values / smaller set): 0.000\n\nQuestion: do column A and column B record the same real-world attribute?",
+    "verdict": false,
+    "confidence": 1,
+    "cited": [
+     "values",
+     "types"
+    ],
+    "reason": "Column A records names, while Column B records customer numbers."
+   },
+   {
+    "pair": "S1.cust_id -- S2.name",
+    "score_before": 0.178,
+    "card": "A column name: cust_id (source: S1_CRM)\nA sample values: 101, 102, 103, 104, 105, 106\nA type: numeric\nA numeric stats: mean=103.5 std=1.708 median=103.5 min=101 max=106\n\nB column name: name (source: S2_Billing)\nB sample values: Arun Nair, Imran Khan, John Dsouza, Kavya Reddy, Priya Shah, Sita Das\nB type: text\n\nvalue_overlap (shared distinct values / smaller set): 0.000\n\nQuestion: do column A and column B record the same real-world attribute?",
+    "verdict": false,
+    "confidence": 1,
+    "cited": [
+     "names",
+     "values"
+    ],
+    "reason": "cust_id is an identifier for customers, while name contains customer names; they denote different attributes."
+   },
+   {
+    "pair": "S1.phone -- S2.name",
+    "score_before": 0.177,
+    "card": "A column name: phone (source: S1_CRM)\nA sample values: 9848011111, 9848022222, 9848033333, 9848044444, 9848055555, 9848066666\nA type: numeric\nA numeric stats: mean=9.848e+09 std=1.898e+04 median=9.848e+09 min=9.848e+09 max=9.848e+09\n\nB column name: name (source: S2_Billing)\nB sample values: Arun Nair, Imran Khan, John Dsouza, Kavya Reddy, Priya Shah, Sita Das\nB type: text\n\nvalue_overlap (shared distinct values / smaller set): 0.000\n\nQuestion: do column A and column B record the same real-world attribute?",
+    "verdict": false,
+    "confidence": 1.0,
+    "cited": [
+     "names",
+     "numeric_stats"
+    ],
+    "reason": "Column A records phone numbers, while Column B records names."
+   },
+   {
+    "pair": "S2.amount_due -- S3.mobile",
+    "score_before": 0.191,
+    "card": "A column name: amount_due (source: S2_Billing)\nA sample values: 0, 1200, 150, 2400, 560, 830\nA type: numeric\nA numeric stats: mean=856.7 std=798.1 median=695 min=0 max=2400\n\nB column name: mobile (source: S3_Support)\nB sample values: 9848000000, 9848022222, 9848033333, 9848077777, 9848088888, 9848099999\nB type: numeric\nB numeric stats: mean=9.848e+09 std=3.708e+04 median=9.848e+09 min=9.848e+09 max=9.848e+09\n\nvalue_overlap (shared distinct values / smaller set): 0.000\n\nQuestion: do column A and column B record the same real-world attribute?",
+    "verdict": false,
+    "confidence": 1,
+    "cited": [
+     "value_overlap"
+    ],
+    "reason": "Column A records monetary amounts, while B records phone numbers."
+   },
+   {
+    "pair": "S1.phone -- S2.amount_due",
+    "score_before": 0.209,
+    "card": "A column name: phone (source: S1_CRM)\nA sample values: 9848011111, 9848022222, 9848033333, 9848044444, 9848055555, 9848066666\nA type: numeric\nA numeric stats: mean=9.848e+09 std=1.898e+04 median=9.848e+09 min=9.848e+09 max=9.848e+09\n\nB column name: amount_due (source: S2_Billing)\nB sample values: 0, 1200, 150, 2400, 560, 830\nB type: numeric\nB numeric stats: mean=856.7 std=798.1 median=695 min=0 max=2400\n\nvalue_overlap (shared distinct values / smaller set): 0.000\n\nQuestion: do column A and column B record the same real-world attribute?",
+    "verdict": false,
+    "confidence": 1.0,
+    "cited": [
+     "names",
+     "numeric_stats"
+    ],
+    "reason": "Phone numbers and amounts due are different attributes."
+   },
+   {
+    "pair": "S2.customer_no -- S3.contact_person",
+    "score_before": 0.15,
+    "card": "A column name: customer_no (source: S2_Billing)\nA sample values: 104, 105, 106, 107, 108, 109\nA type: numeric\nA numeric stats: mean=106.5 std=1.708 median=106.5 min=104 max=109\n\nB column name: contact_person (source: S3_Support)\nB sample values: Imran Khan, Kavya Reddy, Lata Joshi, Meena Iyer, Ravi Kumar, Vikram Sen\nB type: text\n\nvalue_overlap (shared distinct values / smaller set): 0.000\n\nQuestion: do column A and column B record the same real-world attribute?",
+    "verdict": false,
+    "confidence": 1,
+    "cited": [
+     "names",
+     "types",
+     "value_overlap"
+    ],
+    "reason": "customer_no and contact_person denote different attributes."
+   }
+  ],
+  "trace": [
+   {
+    "step": 1,
+    "a": "S1.full_name",
+    "b": "S2.customer_no",
+    "score": 0.178,
+    "verdict": false,
+    "confidence": 1,
+    "reask": false
+   },
+   {
+    "step": 2,
+    "a": "S1.cust_id",
+    "b": "S2.name",
+    "score": 0.178,
+    "verdict": false,
+    "confidence": 1,
+    "reask": false
+   },
+   {
+    "step": 3,
+    "a": "S1.phone",
+    "b": "S2.name",
+    "score": 0.177,
+    "verdict": false,
+    "confidence": 1.0,
+    "reask": false
+   },
+   {
+    "step": 4,
+    "a": "S2.amount_due",
+    "b": "S3.mobile",
+    "score": 0.191,
+    "verdict": false,
+    "confidence": 1,
+    "reask": false
+   },
+   {
+    "step": 5,
+    "a": "S1.phone",
+    "b": "S2.amount_due",
+    "score": 0.209,
+    "verdict": false,
+    "confidence": 1.0,
+    "reask": false
+   },
+   {
+    "step": 6,
+    "a": "S2.customer_no",
+    "b": "S3.contact_person",
+    "score": 0.15,
+    "verdict": false,
+    "confidence": 1,
+    "reask": false
+   }
+  ],
+  "links": [
+   "S1.city -- S2.town",
+   "S1.city -- S3.location",
+   "S1.cust_id -- S2.customer_no",
+   "S1.cust_id -- S3.client_ref",
+   "S1.full_name -- S2.name",
+   "S1.full_name -- S3.contact_person",
+   "S1.phone -- S3.mobile",
+   "S2.customer_no -- S3.client_ref",
+   "S2.name -- S3.contact_person",
+   "S2.town -- S3.location"
+  ],
+  "prf": {
+   "tp": 10,
+   "n_pred": 10,
+   "n_gold": 10,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "violations": 0.0
+ },
+ "final_prob": {
+  "S1.city -- S2.town": 0.981,
+  "S1.city -- S3.location": 0.809,
+  "S1.cust_id -- S2.customer_no": 0.246,
+  "S1.cust_id -- S3.client_ref": 0.154,
+  "S1.full_name -- S2.name": 0.936,
+  "S1.full_name -- S3.contact_person": 0.211,
+  "S1.phone -- S3.mobile": 0.461,
+  "S2.customer_no -- S3.client_ref": 0.284,
+  "S2.name -- S3.contact_person": 0.511,
+  "S2.town -- S3.location": 0.648
+ }
+}

@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+manuscript/*.aux
+manuscript/*.log
+manuscript/*.blg
+manuscript/*.out
+*.fls
+*.fdb_latexmk
+.env

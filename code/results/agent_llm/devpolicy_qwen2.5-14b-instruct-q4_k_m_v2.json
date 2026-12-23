@@ -1,0 +1,29 @@
+{
+ "network": {
+  "n": 149,
+  "pos": 58,
+  "neg": 91,
+  "fp": 12,
+  "fn": 0,
+  "fpr_smoothed": 0.13978494623655913,
+  "fnr_smoothed": 0.016666666666666666
+ },
+ "_meta": {
+  "dev_budget": 50,
+  "dev_seeds": [
+   0,
+   1,
+   2
+  ],
+  "ks": [
+   5
+  ],
+  "eps_used_while_collecting": [
+   0.17582417582417584,
+   0.015873015873015872
+  ],
+  "eps_source": "results/agent_llm/evalset_qwen2.5-14b-instruct-q4_k_m_v2.json",
+  "model": "qwen2.5-14b-instruct-q4_k_m",
+  "prompt": "v2"
+ }
+}

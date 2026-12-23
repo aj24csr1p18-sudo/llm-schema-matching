@@ -1,0 +1,7 @@
+llama.cpp 18e1bd7e513971330432b4d0f5b217cf5237dbc1
+Qwen/Qwen2.5-3B-Instruct-GGUF@7dabda4d13d513e3e842b20f0d435c732f172cbe qwen2.5-3b-instruct-q4_k_m.gguf
+Qwen/Qwen2.5-7B-Instruct-GGUF@bb5d59e06d9551d752d08b292a50eb208b07ab1f q4_k_m (2 parts)
+Model name:                              Intel(R) Xeon(R) Processor
+Qwen/Qwen2.5-14B-Instruct-GGUF@b466e1f8c07172155743e8e1307507d8a4f91fbd q4_k_m (3 parts)
+Qwen3.6-35B-A3B unsloth/Qwen3.6-35B-A3B-GGUF@a483e9e6cbd595906af30beda3187c2663a1118c UD-IQ3_S; Qwen3.5-9B unsloth/Qwen3.5-9B-GGUF@3885219b6810b007914f3a7950a8d1b469d598a5 Q8_0; reasoning off
+gemma-4-26b-a4b-it-ud-iq4_xs: unsloth/gemma-4-26B-A4B-it-GGUF@c099eb48e663fd284577b04978a94ffccb261841 UD-IQ4_XS

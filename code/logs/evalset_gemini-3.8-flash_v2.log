@@ -1,0 +1,12 @@
+0 0
+Traceback (most recent call last):
+  File "/tmp/work/repo/scripts/run_agent_llm.py", line 172, in <module>
+    r = llm.verify(it["card"])
+  File "/tmp/work/repo/msm/gemini_llm.py", line 98, in verify
+    return self._call(SYSTEM_V2 if PROMPT == "v2" else SYSTEM, card, SCHEMA,
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                      {"match": None, "confidence": 0.0, "cited_evidence": [], "reason": "parse_error"})
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/work/repo/msm/gemini_llm.py", line 71, in _call
+    raise RuntimeError(f"Gemini daily free-tier quota exhausted for {self.model} (retry in {d}s)")
+RuntimeError: Gemini daily free-tier quota exhausted for gemini-3.8-flash (retry in 7887s)

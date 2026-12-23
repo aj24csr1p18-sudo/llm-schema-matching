@@ -1,0 +1,18 @@
+{
+ "model": "gemma-4-26b-a4b-it-ud-iq4_xs",
+ "prompt": "v2",
+ "set": "results/agent_llm/dev_hardset.json",
+ "n": 150,
+ "pos": 61,
+ "neg": 89,
+ "fp": 33,
+ "fn": 4,
+ "fpr": 0.3707865168539326,
+ "fnr": 0.06557377049180328,
+ "acc": 0.7533333333333333,
+ "new_calls": 103,
+ "llm_seconds": 1410.283188343048,
+ "in_tokens": 57755,
+ "out_tokens": 12437,
+ "no_answer": 0
+}

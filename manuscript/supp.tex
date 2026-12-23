@@ -1,0 +1,62 @@
+\documentclass[journal,compsoc]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,multirow}
+\usepackage{graphicx}
+\usepackage{algorithm,algorithmic}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+\usepackage{amsthm}
+\newtheorem{proposition}{Proposition}
+
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thesection}{S\arabic{section}}
+\begin{document}
+\title{Supplementary Material for ``Consistency-Guided Verification with Noisy LLM Oracles for Multi-Source Schema Matching''}
+\author{Jaya~Prakash~Arjarapu and Radha~Krishna~Pisipati}
+\maketitle
+\section{Verifier prompts}
+\label{app:prompts}
+Both prompts are used verbatim as the system message; the user message is the evidence card, and the answer is constrained to a JSON schema (fields: reason, match, confidence, cited\_evidence).
+
+\textbf{Original prompt.}
+\begin{quote}\small You verify schema matches between columns of different data sources. Two columns match if they record the same real-world attribute (same meaning and unit), even if names, formats or the sets of rows differ. Use only the evidence given. Answer with the JSON schema provided. In cited\_evidence list only the evidence fields that actually decided your answer.\end{quote}
+\textbf{Strict prompt.}
+\begin{quote}\small You verify schema matches between columns of different data sources. Two columns match only if they record the same real-world attribute with the same meaning. Be strict. Overlapping values, similar numeric ranges or the same data type are NOT sufficient on their own: many different attributes share values (counts, codes, flags, years, small integers, identifiers). First work out what each column name denotes, expanding abbreviations; use the values to resolve abbreviations or confirm the meaning. If the two names denote different things, the columns do not match, even when their values overlap. Use only the evidence given. Answer with the JSON schema provided. In cited\_evidence list only the evidence fields that actually decided your answer.\end{quote}
+
+
+\section{Additional simulation results}
+\begin{table}[h]
+\caption{SIMULATED oracle, error rate $p=0$ (perfect verifier). Link F1 against the number of verifier calls $B$.}
+\label{tab:sim0}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\input{tables/tab_sim_p0}}
+\end{table}
+\begin{table}[h]
+\caption{SIMULATED oracle, error rate $p=0.2$. Link F1 against the number of verifier calls $B$.}
+\label{tab:sim20}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\input{tables/tab_sim_p20}}
+\end{table}
+
+
+\section{Earlier 7B verifier on the test domains}
+\begin{table}[h]
+\caption{Qwen2.5-7B-Instruct (Q4\_K\_M, original prompt) on the test domains, network policy, $k=5$, five networks per domain. Off-policy: soft updates with error rates from the random development sample. $p$: Wilcoxon signed-rank test, five pairs.}
+\label{tab:llmtest7b}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\input{tables/tab_llm_qwen2.5-7b-instruct-q4}}
+\end{table}
+
+\begin{table}[t]
+\caption{Real LLM verifier (Qwen2.5-14B-Instruct, Q4\_K\_M, strict prompt) on the test domains, network policy, ten networks per domain. $\Delta$: mean paired difference from the no-LLM network. $p$: Wilcoxon signed-rank test over the ten networks. Wrong verdicts: share of calls whose verdict disagrees with the gold label.}
+\label{tab:llmtest}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\input{tables/tab_llm_qwen2.5-14b-instruct-q4}}
+\end{table}
+
+
+\end{document}

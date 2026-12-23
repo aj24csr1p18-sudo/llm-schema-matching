@@ -1,0 +1,17 @@
+tau 0.18 eps(dev, random sample) (0.06862745098039216, 0.00980392156862745) on-policy {'network': (0.7692307692307693, 0.015873015873015872)}
+OpenData 5 0 0 unique calls so far 0
+OpenData 5 0 25 unique calls so far 41
+OpenData 5 0 50 unique calls so far 87
+OpenData 5 1 0 unique calls so far 87
+OpenData 5 1 25 unique calls so far 129
+OpenData 5 1 50 unique calls so far 179
+OpenData 5 2 0 unique calls so far 179
+OpenData 5 2 25 unique calls so far 220
+OpenData 5 2 50 unique calls so far 267
+OpenData 5 3 0 unique calls so far 267
+OpenData 5 3 25 unique calls so far 292
+OpenData 5 3 50 unique calls so far 317
+OpenData 5 4 0 unique calls so far 317
+OpenData 5 4 25 unique calls so far 342
+OpenData 5 4 50 unique calls so far 367
+unique calls 367 llm seconds 4292.959144115448 in_tok 269801 out_tok 70948

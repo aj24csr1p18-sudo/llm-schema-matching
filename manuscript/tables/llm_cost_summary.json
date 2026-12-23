@@ -1,0 +1,29 @@
+{
+ "qwen2.5-3b-instruct-q4_k_m|verify": {
+  "calls": 729,
+  "latency_median_s": 6.6501898765563965,
+  "latency_mean_s": 6.865253550198506,
+  "in_tokens_mean": 313.1947873799726,
+  "out_tokens_mean": 76.06584362139918,
+  "parse_fail": 0,
+  "total_latency_h": 1.3902138439151976
+ },
+ "qwen2.5-3b-instruct-q4_k_m|rerank": {
+  "calls": 167,
+  "latency_median_s": 5.543436288833618,
+  "latency_mean_s": 5.61009354220179,
+  "in_tokens_mean": 390.41317365269464,
+  "out_tokens_mean": 47.32934131736527,
+  "parse_fail": 0,
+  "total_latency_h": 0.26024600598547193
+ },
+ "qwen2.5-7b-instruct-q4_k_m|verify": {
+  "calls": 1182,
+  "latency_median_s": 12.644061923027039,
+  "latency_mean_s": 14.575874830865619,
+  "in_tokens_mean": 286.0482233502538,
+  "out_tokens_mean": 61.43908629441624,
+  "parse_fail": 0,
+  "total_latency_h": 4.785745569467545
+ }
+}

@@ -1,0 +1,18 @@
+\begin{tabular}{ll}
+\toprule
+Link & Correct?\\
+\midrule
+\texttt{S1.city -- S2.town} & \textcolor{green!50!black}{yes}\\
+\texttt{S1.city -- S3.location} & \textcolor{green!50!black}{yes}\\
+\texttt{S1.cust\_id -- S2.customer\_no} & \textcolor{green!50!black}{yes}\\
+\texttt{S1.cust\_id -- S3.client\_ref} & \textcolor{green!50!black}{yes}\\
+\texttt{S1.full\_name -- S2.name} & \textcolor{green!50!black}{yes}\\
+\texttt{S1.full\_name -- S3.contact\_person} & \textcolor{green!50!black}{yes}\\
+\texttt{S1.phone -- S2.amount\_due} & \textcolor{red}{\textbf{no}}\\
+\texttt{S1.phone -- S3.mobile} & \textcolor{green!50!black}{yes}\\
+\texttt{S2.amount\_due -- S3.mobile} & \textcolor{red}{\textbf{no}}\\
+\texttt{S2.customer\_no -- S3.client\_ref} & \textcolor{green!50!black}{yes}\\
+\texttt{S2.name -- S3.contact\_person} & \textcolor{green!50!black}{yes}\\
+\texttt{S2.town -- S3.location} & \textcolor{green!50!black}{yes}\\
+\bottomrule
+\end{tabular}

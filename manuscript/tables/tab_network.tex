@@ -1,0 +1,14 @@
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{TPC-DI (dev)} & \multicolumn{3}{c}{ChEMBL} & \multicolumn{3}{c}{OpenData}\\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
+Base scorer & pair & net & $p$ & pair & net & $p$ & pair & net & $p$\\
+\midrule
+Evidence score (Eq.~1) & \textbf{0.951} & 0.935 & 0.007 & 0.963 & \textbf{0.982} & 0.009 & 0.879 & \textbf{0.892} & 0.022\\
+Name+values embedding & 0.875 & 0.860 & 0.051 & 0.917 & \textbf{0.930} & 0.047 & 0.860 & \textbf{0.875} & 0.050\\
+Name embedding & 0.616 & 0.620 & 0.646 & 0.526 & 0.526 & 0.878 & 0.558 & 0.563 & 0.445\\
+COMA & 0.796 & \textbf{0.853} & 0.005 & 0.689 & \textbf{0.731} & 0.009 & 0.730 & \textbf{0.752} & 0.005\\
+Similarity Flooding & \textbf{0.679} & 0.653 & 0.005 & 0.592 & 0.592 & 0.866 & 0.553 & 0.558 & 0.066\\
+Jaccard--Levenshtein & 1.000 & 1.000 & -- & 0.905 & 0.905 & -- & 1.000 & 1.000 & --\\
+\bottomrule
+\end{tabular}

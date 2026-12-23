@@ -1,0 +1,54 @@
+{
+ "qwen2.5-3b-instruct-q4_k_m": {
+  "verify_calls": 729,
+  "citations": 1419,
+  "unsupported_citations": 58,
+  "calls_with_unsupported_citation": 57,
+  "share_calls_unsupported": 0.07818930041152264,
+  "unsupported_by_field": {
+   "cluster_context": 58
+  },
+  "citations_by_field": {
+   "value_overlap": 710,
+   "numeric_stats": 245,
+   "types": 274,
+   "values": 31,
+   "names": 56,
+   "cluster_context": 103
+  }
+ },
+ "qwen2.5-7b-instruct-q4_k_m": {
+  "verify_calls": 1359,
+  "citations": 2971,
+  "unsupported_citations": 0,
+  "calls_with_unsupported_citation": 0,
+  "share_calls_unsupported": 0.0,
+  "unsupported_by_field": {},
+  "citations_by_field": {
+   "value_overlap": 1453,
+   "numeric_stats": 614,
+   "types": 627,
+   "names": 141,
+   "values": 63,
+   "cluster_context": 73
+  }
+ },
+ "qwen2.5-14b-instruct-q4_k_m": {
+  "verify_calls": 2766,
+  "citations": 5749,
+  "unsupported_citations": 132,
+  "calls_with_unsupported_citation": 89,
+  "share_calls_unsupported": 0.032176428054953,
+  "unsupported_by_field": {
+   "cluster_context": 132
+  },
+  "citations_by_field": {
+   "names": 1594,
+   "values": 1103,
+   "numeric_stats": 779,
+   "cluster_context": 425,
+   "value_overlap": 1320,
+   "types": 528
+  }
+ }
+}

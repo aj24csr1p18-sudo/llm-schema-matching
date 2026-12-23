@@ -1,0 +1,37 @@
+/tmp/venv/lib/python3.13/site-packages/fuzzywuzzy/fuzz.py:11: UserWarning: Using slow pure-python SequenceMatcher. Install python-Levenshtein to remove this warning
+  warnings.warn('Using slow pure-python SequenceMatcher. Install python-Levenshtein to remove this warning')
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2512.54it/s]
+Loaded default model 'mpnet' on cpu
+cao 253.4s
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 3884.99it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loaded default model 'mpnet' on cpu
+clark 19.4s
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 4156.31it/s]
+Loaded default model 'mpnet' on cpu
+dou 26.5s
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 4226.61it/s]
+Loaded default model 'mpnet' on cpu
+gilette 21.9s
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 4092.83it/s]
+Loaded default model 'mpnet' on cpu
+huang 20.7s
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 4116.50it/s]
+Loaded default model 'mpnet' on cpu
+krug 19.5s
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 3958.69it/s]
+Loaded default model 'mpnet' on cpu
+mcdermott 19.8s
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 3893.40it/s]
+Loaded default model 'mpnet' on cpu
+satpathy 22.1s
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 4163.59it/s]
+Loaded default model 'mpnet' on cpu
+vasaikar 21.0s
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 3837.67it/s]
+Loaded default model 'mpnet' on cpu
+wang 21.0s
+                  rr   hit1   hit3   hit5
+method                                   
+magneto_zs     0.619  0.527  0.659  0.743
+magneto_zs_bp  0.595  0.479  0.659  0.743

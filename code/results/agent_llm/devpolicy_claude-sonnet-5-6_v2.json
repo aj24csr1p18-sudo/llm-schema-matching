@@ -1,0 +1,29 @@
+{
+ "network": {
+  "n": 150,
+  "pos": 59,
+  "neg": 91,
+  "fp": 9,
+  "fn": 0,
+  "fpr_smoothed": 0.10752688172043011,
+  "fnr_smoothed": 0.01639344262295082
+ },
+ "_meta": {
+  "dev_budget": 50,
+  "dev_seeds": [
+   0,
+   1,
+   2
+  ],
+  "ks": [
+   5
+  ],
+  "eps_used_while_collecting": [
+   0.08791208791208792,
+   0.015873015873015872
+  ],
+  "eps_source": "results/agent_llm/evalset_claude-sonnet-5-6_v2.json",
+  "model": "claude-sonnet-5-6",
+  "prompt": "v2"
+ }
+}

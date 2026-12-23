@@ -1,0 +1,60 @@
+\documentclass[journal,compsoc]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,multirow}
+\usepackage{graphicx}
+\usepackage{algorithm,algorithmic}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+\usepackage{amsthm}
+\newtheorem{proposition}{Proposition}
+
+\begin{document}
+
+\title{Consistency-Guided Verification with Noisy LLM Oracles for Multi-Source Schema Matching}
+
+\author{Jaya~Prakash~Arjarapu and Radha~Krishna~Pisipati%
+\IEEEcompsocitemizethanks{\IEEEcompsocthanksitem J.~P.~Arjarapu and R.~K.~Pisipati are with the Department of Computer Science and Engineering, National Institute of Technology Warangal, Warangal, Telangana, India.\protect\\
+E-mail: aj24csr1p18@student.nitw.ac.in, prkrishna@nitw.ac.in
+\IEEEcompsocthanksitem Corresponding author: Jaya Prakash Arjarapu.}}
+
+\IEEEtitleabstractindextext{%
+\input{abstract}
+\begin{IEEEkeywords}
+Schema matching, data integration, large language models, data agents, matching networks, calibration.
+\end{IEEEkeywords}}
+
+\maketitle
+\IEEEdisplaynontitleabstractindextext
+\IEEEpeerreviewmaketitle
+
+\input{sec_intro}
+\input{sec_related}
+\input{fig_overview}
+\input{sec_method}
+\input{sec_setup}
+\input{sec_results}
+\input{sec_discussion}
+
+
+\section*{Artefact availability}
+Code, configurations, seeds, logs, raw result files, the LLM call logs (prompts, answers, token counts, latencies) and the scripts that generate every table are available at \url{https://github.com/aj24csr1p18-sudo/llm-schema-matching}.
+
+\section*{Conflict of interest}
+The authors declare that they have no conflict of interest.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{photos/arjarapu}}]{Jaya Prakash Arjarapu}
+is currently pursuing the Ph.D. degree from the Department of Computer Science and Engineering, National Institute of Technology Warangal, Warangal, India. Jaya Prakash Arjarapu's research interests include data fabrics, machine learning, deep learning, data integration, schema matching, and large language model agents for data engineering.
+\end{IEEEbiography}
+
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{photos/pisipati}}]{Radha Krishna Pisipati}
+received the double Ph.D. degrees from Osmania University Hyderabad and IIIT Hyderabad, Hyderabad, India, respectively. He is currently a Professor with the Department of Computer Science and Engineering, National Institute of Technology Warangal, Warangal, India. His research interests include machine learning, data mining, graph databases, social network mining, big data analytics, natural language processing, pattern recognition, and smart contracts in blockchains.
+\end{IEEEbiography}
+
+\end{document}

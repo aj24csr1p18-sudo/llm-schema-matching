@@ -1,0 +1,289 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{default}
+\usecolortheme{seahorse}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\usepackage{booktabs,array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.misc}
+\usepackage{amsmath}
+\input{numbers}
+
+\newcommand{\io}[2]{\begin{columns}[T]\begin{column}{0.47\textwidth}\textbf{Input}\par\smallskip #1\end{column}\begin{column}{0.47\textwidth}\textbf{Output}\par\smallskip #2\end{column}\end{columns}}
+
+\title{Consistency-Guided Verification with Noisy LLM Oracles\\for Multi-Source Schema Matching}
+\subtitle{How the method works, step by step, on a small example}
+\author{Jaya Prakash Arjarapu \and Radha Krishna Pisipati}
+\institute{Department of Computer Science and Engineering\\National Institute of Technology Warangal}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{The problem in one slide}
+\begin{itemize}
+\item We integrate many tables that describe the same things (customers, compounds, \dots) but name their columns differently.
+\item Goal: find which columns mean the same \emph{across all sources at once}.
+\item Two difficulties:
+  \begin{enumerate}
+  \item Deciding each table pair separately gives \textbf{inconsistent} answers\\
+        (A matches B, B matches C, but A does not match C).
+  \item An LLM can check a candidate pair, but each call \textbf{costs} time/money and the LLM is \textbf{sometimes wrong}.
+  \end{enumerate}
+\item Our agent: decide all columns jointly under consistency rules, spend a small LLM budget where it matters most, and treat each LLM answer as \emph{evidence}, not as truth.
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{The pipeline: five stages}
+\centering
+\begin{tikzpicture}[node distance=0.35cm, box/.style={draw, rounded corners, fill=blue!8, align=center, minimum height=1.25cm, text width=2.25cm, font=\scriptsize}, >=Stealth]
+\node[box] (a) {\textbf{1. Profile}\\every column};
+\node[box, right=of a] (b) {\textbf{2. Score}\\every column pair};
+\node[box, right=of b] (c) {\textbf{3. Decide}\\jointly, with consistency rules};
+\node[box, right=of c] (d) {\textbf{4. Verify}\\few pairs with an LLM (budget $B$)};
+\node[box, right=of d] (e) {\textbf{5. Report}\\matches, probabilities, records};
+\foreach \x/\y in {a/b,b/c,c/d,d/e} \draw[->, thick] (\x) -- (\y);
+\draw[->, thick, dashed] (d.south) to[bend left=25] node[below, font=\scriptsize]{re-decide after every verdict} (c.south);
+\end{tikzpicture}
+\bigskip
+\begin{itemize}\small
+\item Everything below is the \textbf{real code} run on three tiny tables we made up for this explanation.
+\item The LLM in this example is the local open-weight model Qwen2.5-14B (strict prompt), the open-weight verifier of the paper.
+\item Settings come from the development domain of the paper: threshold $\tau=\toytau$, calibrator slope $c=\toycalc$, LLM error rates $\hat f_P=\toyfpr$, $\hat f_N=\toyfnr$.
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}[fragile]{Input: three small sources about the same customers}
+\scriptsize\setlength{\tabcolsep}{2pt}
+\begin{columns}[T]
+\begin{column}{0.32\textwidth}
+\textbf{S1 (CRM)}\par
+\resizebox{\linewidth}{!}{\begin{tabular}{llll}
+\toprule
+\texttt{cust\_id} & \texttt{full\_name} & \texttt{city} & \texttt{phone}\\\midrule
+101 & Asha Rao & Warangal & 9848011111\\
+102 & Ravi Kumar & Hyderabad & 9848022222\\
+103 & Meena Iyer & Chennai & 9848033333\\
+104 & John Dsouza & Mumbai & 9848044444\\
+\multicolumn{4}{c}{\dots\ (6 rows)}\\\bottomrule
+\end{tabular}}
+\end{column}
+\begin{column}{0.32\textwidth}
+\textbf{S2 (Billing)}\par
+\resizebox{\linewidth}{!}{\begin{tabular}{llll}
+\toprule
+\texttt{customer\_no} & \texttt{name} & \texttt{town} & \texttt{amount\_due}\\\midrule
+104 & John Dsouza & Mumbai & 1200\\
+105 & Priya Shah & Pune & 560\\
+106 & Arun Nair & Kochi & 0\\
+107 & Kavya Reddy & Warangal & 830\\
+\multicolumn{4}{c}{\dots\ (6 rows)}\\\bottomrule
+\end{tabular}}
+\end{column}
+\begin{column}{0.32\textwidth}
+\textbf{S3 (Support)}\par
+\resizebox{\linewidth}{!}{\begin{tabular}{llll}
+\toprule
+\texttt{client\_ref} & \texttt{contact\_person} & \texttt{location} & \texttt{mobile}\\\midrule
+102 & Ravi Kumar & Hyderabad & 9848022222\\
+103 & Meena Iyer & Chennai & 9848033333\\
+107 & Kavya Reddy & Warangal & 9848077777\\
+108 & Imran Khan & Delhi & 9848088888\\
+\multicolumn{4}{c}{\dots\ (6 rows)}\\\bottomrule
+\end{tabular}}
+\end{column}
+\end{columns}
+\bigskip\normalsize
+\begin{itemize}
+\item Ground truth: 4 concepts (customer id, name, city, phone; \texttt{amount\_due} has no partner) $\Rightarrow$ \toyngold\ correct column links.
+\item Traps: different names for the same thing (\texttt{city}/\texttt{town}/\texttt{location}); two \emph{numeric} columns that are not the same (\texttt{phone} vs.\ \texttt{amount\_due}).
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Stage 1: profile every column}
+\io{One column of a table, e.g.\ \texttt{S1.phone}, \texttt{S2.amount\_due}.}{A profile:
+\begin{itemize}\small
+\item cleaned name: \texttt{phone}, \texttt{amount due}
+\item type: numeric / text
+\item most frequent values (deterministic)
+\item numeric statistics (mean, std, median, min, max)
+\item set of distinct values (for overlap)
+\end{itemize}}
+\bigskip
+\begin{itemize}\small
+\item No training, no labels: profiles are computed from the data alone.
+\item The same profile later becomes the \emph{evidence card} shown to the LLM (Stage 4).
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Stage 2: score every column pair}
+\io{Two profiles, e.g.\ \texttt{S1.phone} and \texttt{S2.amount\_due}.}{One score in $[0,1]$ from four evidence channels:
+\begin{itemize}\small
+\item name similarity (sentence embedding): 0.222
+\item name + values similarity: 0.262
+\item value overlap: 0.000
+\item type agreement: both numeric $\Rightarrow$ 1
+\end{itemize}
+$s = (0.8\cdot\max(0.222,0.262) + 0.2\cdot 0)\cdot 1 = \mathbf{0.209}$}
+\bigskip
+\centering\scriptsize
+\textbf{All scores, S1 (rows) vs.\ S2 (columns)}; bold = above $\tau=\toytau$\par\smallskip
+\input{scores_S1_CRM_S2_Billing}
+\end{frame}
+
+\begin{frame}{Stage 2 (cont.): the other two table pairs}
+\centering\scriptsize
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}\centering
+\textbf{S1 vs.\ S3}\par\smallskip
+\resizebox{\linewidth}{!}{\input{scores_S1_CRM_S3_Support}}
+\end{column}
+\begin{column}{0.48\textwidth}\centering
+\textbf{S2 vs.\ S3}\par\smallskip
+\resizebox{\linewidth}{!}{\input{scores_S2_Billing_S3_Support}}
+\end{column}
+\end{columns}
+\bigskip\normalsize
+\begin{itemize}
+\item Correct pairs score high (\texttt{city}/\texttt{town} 0.861), but some wrong pairs also pass $\tau$: \texttt{phone}/\texttt{amount\_due} (0.209), \texttt{amount\_due}/\texttt{mobile} (0.191).
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Stage 3: decide all sources jointly}
+\io{The scores of all table pairs as one graph: every column is a node, every score an edge. Columns are never merged into one node, so each decision stays traceable to two concrete columns.}{Groups of columns (clusters), built greedily from the strongest edges, such that
+\begin{itemize}\small
+\item a group has at most \textbf{one column per table} (one-to-one),
+\item every two columns in a group are linked (\textbf{transitivity}),
+\item only edges with score $\ge\tau$ are used.
+\end{itemize}}
+\bigskip
+\small The one-to-one rule already removes some wrong pairs above $\tau$: \texttt{S1.phone}/\texttt{S2.customer\_no} scores 0.416, but \texttt{customer\_no} is taken by the stronger \texttt{S1.cust\_id} (0.559).
+\end{frame}
+
+\begin{frame}{Stage 3 (cont.): the result before any LLM call}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}\centering\scriptsize
+\input{links_network}
+\end{column}
+\begin{column}{0.42\textwidth}\small
+\toynpredbefore\ links, precision \toypbefore, \textbf{F1 = \toyfbefore}.\\[6pt]
+The output is consistent (no transitivity violations).\\[6pt]
+But the wrong group \{\texttt{phone}, \texttt{amount\_due}, \texttt{mobile}\} remains and brings two wrong links. This is where the LLM can help.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Stage 4a: which pairs should the LLM check?}
+\io{All candidate pairs (each column's top-3 partners) and the current groups.}{A ranked list. Priority of a pair:
+\[
+\text{priority} = \big(\text{uncertainty} + \text{disagreement}\big)\times \text{impact}
+\]
+\begin{itemize}\small
+\item uncertainty: how close the score is to $\tau$,
+\item disagreement: pair-by-pair and joint decisions differ,
+\item impact: size of the groups the answer would change.
+\end{itemize}}
+\bigskip
+\begin{itemize}\small
+\item One pair is asked at a time; after every answer the groups are rebuilt and the list re-ranked.
+\item In this example the budget is $B=\toybudget$ calls.
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}[fragile]{Stage 4b: what the LLM sees and answers (real call)}
+\begin{columns}[T]
+\begin{column}{0.56\textwidth}
+\textbf{Input: evidence card} for \texttt{S1.phone} vs.\ \texttt{S2.amount\_due}
+\tiny
+\input{card}
+\end{column}
+\begin{column}{0.42\textwidth}
+\textbf{Output: structured answer}\par\smallskip
+\footnotesize\input{answer}
+\normalsize\small
+\begin{itemize}
+\item JSON schema enforced; the cited fields are checked to exist on the card.
+\item The answer is cached and logged (replayable).
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Stage 4c: use the answer as evidence, not as truth}
+\io{Current score $s=0.209$, verdict NO-MATCH, and the LLM's error rates measured on the development domain on the pairs this policy asks: $\hat f_P=\toyfpr$, $\hat f_N=\toyfnr$.}{Updated score (Bayes rule in logit space):
+\[
+\operatorname{logit}(s') = \operatorname{logit}(s) + \frac{1}{c}\log\frac{\hat f_N}{1-\hat f_P}
+\]
+$= \operatorname{logit}(0.209) - 3.944/3.19 \;\Rightarrow\; s' = \mathbf{0.071} < \tau$}
+\bigskip
+\begin{itemize}\small
+\item A reliable answer moves the score a lot; an unreliable one only a little.
+\item \textbf{Hard} alternative: treat the answer as a fixed rule. In the paper this \emph{hurts} when the LLM is wrong, and the soft update avoids it.
+\item Then Stage 3 runs again on the updated scores (consistency is re-enforced).
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Stage 4: all \toybudget\ calls of this example}
+\centering\scriptsize
+\input{trace}
+\bigskip\normalsize
+\begin{itemize}\small
+\item Calls 1--3 and 6 checked pairs close to the threshold that were already rejected; \textbf{calls 4 and 5 removed the two wrong links}.
+\item With only 3 calls the two errors were \emph{not} reached (F1 stays \toyfbefore): the budget matters.
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Stage 5: output with probabilities and a record for every decision}
+\begin{columns}[T]
+\begin{column}{0.58\textwidth}\centering\scriptsize
+\input{links_final}
+\end{column}
+\begin{column}{0.4\textwidth}\small
+\toynpredafter\ links, precision \toypafter, \textbf{F1 = \toyfafter}.\\[4pt]
+$P(\text{match})$: calibrated probability (fitted on the development domain).\\[4pt]
+\textbf{Abstention}: accept if $P>0.86$, reject if $P<0.18$, otherwise defer to a person (band chosen on development data).\\[4pt]
+Honest note: the correct \texttt{cust\_id} links get low probabilities (the calibrator was fitted on another domain); \texttt{S1.cust\_id}/\texttt{S3.client\_ref} (0.154) would even be rejected by the band. Probabilities are only as good as their calibration.
+\end{column}
+\end{columns}
+\bigskip\small
+Every link has a decision record: scores, LLM verdicts (with cited evidence) and the rules that produced it.
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{What the full experiments show (from the paper)}
+\small
+\begin{itemize}
+\item \textbf{Consistency:} joint decisions remove all transitivity violations; pair-by-pair decisions violate up to 30\% of link paths.
+\item \textbf{Hard vs.\ soft:} using noisy LLM answers as fixed rules lowers F1 below using no LLM at all; soft updates do not.
+\item \textbf{Measure the LLM where it is used:} on random pairs the 7B model's false-positive rate looked like 0.06; on the pairs the agent actually asks it was 0.78.
+\item \textbf{Real LLMs:} Claude Sonnet 5.6 raises OpenData F1 from 0.897 to 0.917 (100 calls, $p=0.039$ uncorrected); no gain on ChEMBL (already 0.981), where soft updates prevent the losses of hard rules.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Take-aways}
+\begin{enumerate}
+\item Decide all sources together; consistency comes for free.
+\item Ask the LLM only where the answer can change something.
+\item Treat each LLM answer as evidence weighted by how reliable the LLM is \emph{on those questions}.
+\item Return probabilities and records, so a person or a downstream agent can decide when to trust, verify or defer.
+\end{enumerate}
+\bigskip
+\small Limits: gains are small where the base matcher is already strong; one development domain; LLM error rates can change between domains (ChEMBL).
+\end{frame}
+
+\end{document}

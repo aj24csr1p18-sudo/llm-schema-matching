@@ -1,0 +1,15 @@
+{
+ "model": "qwen2.5-7b-instruct-q4_k_m",
+ "prompt": "v2",
+ "set": "results/agent_llm/dev_hardset.json",
+ "n": 150,
+ "pos": 61,
+ "neg": 89,
+ "fp": 0,
+ "fn": 43,
+ "fpr": 0.0,
+ "fnr": 0.7049180327868853,
+ "acc": 0.7133333333333334,
+ "new_calls": 150,
+ "llm_seconds": 1926.516203403473
+}

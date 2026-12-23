@@ -1,0 +1,31 @@
+\section{Introduction}
+\label{sec:intro}
+
+Integrating data from many heterogeneous sources starts with schema matching: deciding which columns of different tables record the same real-world attribute~\cite{rahm2001,bernstein2011}.
+Recent matchers use pre-trained and large language models (LLMs) as scorers or rerankers~\cite{zhang2023,magneto,narayan}, and LLM \emph{agents} are now proposed as orchestrators of whole data-engineering pipelines~\cite{harmonia,lotus,docetl}.
+Two properties of these systems limit their use when many sources are integrated at once.
+
+\textbf{(1) Decisions are pairwise.} Matchers, LLM-based ones included, decide one source--target pair at a time~\cite{valentine,magneto}.
+With $n$ sources there are $\binom{n}{2}$ such decisions, and nothing forces them to agree: column $a$ may be matched to $b$ and $b$ to $c$ while $a$ is not matched to $c$, or two columns of the same table may be matched to one column of another.
+Such inconsistencies are not cosmetic. Every downstream integrated view must resolve them, usually by hand.
+
+\textbf{(2) LLM verification is used as if it were free and correct.} When an LLM checks candidate matches, either every candidate is sent to it (cost grows with the number of candidates) or a fixed top-$k$ is, and its verdicts are applied as final decisions.
+Yet an LLM verifier is a \emph{noisy} oracle. It makes errors, its errors are correlated (asking twice rarely helps), and the explanations it gives need not be faithful to what drove its answer~\cite{jacovi,llmselfexpl}.
+
+Integrity constraints across a \emph{network} of schemas, and budgeted reconciliation with a human expert, were studied before LLMs as schema matching networks~\cite{nguyen2013,nguyen2014}.
+That line of work designed reconciliation around a human expert who validates correspondences, and later treated the integrity constraints themselves as probabilistic~\cite{nguyen2019}. A natural way to carry it over to an LLM is to apply each verdict as a hard constraint and propagate it.
+We show in Section~\ref{sec:exp} that this assumption is harmful with an LLM: applied as hard constraints, a verifier that is wrong 10\% of the time \emph{lowers} F1 below the no-verification baseline as the budget grows.
+
+\textbf{This paper.} We study multi-source schema matching with a budgeted, noisy LLM verifier, and design an agent around three ideas.
+\begin{itemize}
+\item \emph{Network inference.} All columns of all sources form one \emph{no-merge} column graph (each column stays a node), and matches are obtained by constrained clustering that enforces one-to-one matching per table pair and transitivity by construction (Section~\ref{sec:method}).
+\item \emph{Soft, calibrated verification.} Each LLM verdict updates the score of its edge by a Bayesian likelihood ratio derived from an error rate measured on a development domain, through a calibrator fitted on that domain only. With no verdicts the method reduces exactly to the no-LLM network; with many it converges towards the verdicts, but a single wrong verdict cannot override strong contrary evidence.
+\item \emph{Network-guided budgeting and self-checking.} The agent spends calls where the network is uncertain and where a decision affects large clusters, propagates each verdict through re-clustering, and re-asks once when the global solution contradicts a verdict.
+\end{itemize}
+
+\textbf{Contributions.}
+(i) A formulation of multi-source schema matching with a costed, noisy LLM oracle, in which the verifier's error rates are substantial, unknown a priori and dependent on which pairs it is asked about (Section~\ref{sec:problem}).
+(ii) A training-free agent that combines constrained network inference, soft calibrated verdict updates and a network-aware query policy, and that returns calibrated probabilities, an abstention band and a replayable decision record for each correspondence, so that a downstream agent can decide whether to act, verify or defer (Section~\ref{sec:method}).
+(iii) An evaluation on two public benchmarks, Valentine~\cite{valentine} and the GDC biomedical harmonization benchmark used by Magneto~\cite{magneto}, with a development/test split by domain, paired significance tests, a calibration and abstention analysis, simulated oracles of controlled error, open-weight LLMs of 3B to 14B parameters run locally, and a commercial LLM (Claude Sonnet 5.6), with the model and prompt chosen on development data only (Section~\ref{sec:exp}). We report where the approach does \emph{not} help, including the development domain and the GDC benchmark.
+(iv) Code, configurations, seeds, logs, raw outputs and every LLM call (prompt, answer, tokens, latency), released with the paper.
+

@@ -1,0 +1,7 @@
+{
+ "model": "gemma-4-26b-a4b-it-ud-iq4_xs",
+ "calls": 300,
+ "median_latency_s": 13.8,
+ "mean_in": 349.03333333333336,
+ "mean_out": 82.32666666666667
+}

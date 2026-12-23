@@ -1,0 +1,21 @@
+\begin{tabular}{llrrrrr}
+\toprule
+Domain & Configuration & $B$ & F1 & $\Delta$ vs no-LLM & $p$ & wrong verdicts\\
+\midrule
+ChEMBL & no-LLM network & 0 & 0.978 & -- & -- & --\\
+ & soft / network & 25 & 0.976 & -0.003 & 0.750 & 0.19\\
+ & soft / network / offpolicy-eps & 25 & 0.969 & -0.010 & 0.250 & 0.19\\
+ & hard / network & 25 & 0.971 & -0.007 & 0.250 & 0.18\\
+ & soft / network & 50 & 0.974 & -0.005 & 0.500 & 0.11\\
+ & soft / network / offpolicy-eps & 50 & 0.974 & -0.005 & 0.500 & 0.12\\
+ & hard / network & 50 & 0.971 & -0.007 & 0.250 & 0.10\\
+\midrule
+OpenData & no-LLM network & 0 & 0.908 & -- & -- & --\\
+ & soft / network & 25 & 0.912 & +0.005 & 1.000 & 0.40\\
+ & soft / network / offpolicy-eps & 25 & 0.896 & -0.012 & 0.250 & 0.32\\
+ & hard / network & 25 & 0.890 & -0.017 & 0.250 & 0.33\\
+ & soft / network & 50 & 0.914 & +0.007 & 0.500 & 0.41\\
+ & soft / network / offpolicy-eps & 50 & 0.893 & -0.015 & 0.250 & 0.35\\
+ & hard / network & 50 & 0.886 & -0.021 & 0.250 & 0.35\\
+\bottomrule
+\end{tabular}

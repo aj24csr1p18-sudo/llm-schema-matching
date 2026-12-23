@@ -1,0 +1,16 @@
+0 0
+10 0
+20 0
+30 0
+40 0
+50 0
+60 0
+70 0
+80 0
+90 0
+100 0
+110 0
+120 9
+130 19
+140 29
+{'model': 'qwen2.5-14b-instruct-q4_k_m', 'prompt': 'v1', 'set': 'results/agent_llm/dev_hardset.json', 'n': 150, 'pos': 61, 'neg': 89, 'fp': 71, 'fn': 0, 'fpr': np.float64(0.797752808988764), 'fnr': np.float64(0.0), 'acc': 0.52, 'new_calls': 38, 'llm_seconds': 2101.4007415771484}

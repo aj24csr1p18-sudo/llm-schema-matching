@@ -1,0 +1,36 @@
+batcher	Meihao Fan and Xiaoyue Han and Ju Fan and Chengliang Chai and Nan Tang and Guoliang Li and Xiaoyong Du	2024 IEEE 40th International Conference on Data Engineering (ICDE)	3696--3709
+deepjoin	Yuyang Dong and Chuan Xiao and Takuma Nozawa and Masafumi Enomoto and Masafumi Oyamada	Proceedings of the VLDB Endowment	2458--2470
+jacovi	Alon Jacovi and Yoav Goldberg	Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics	4198--4205
+josie	Erkang Zhu and Dong Deng and Fatemeh Nargesian and Ren{\'e}e J. Miller	Proceedings of the 2019 International Conference on Management of Data (SIGMOD)	847--864
+nguyen2014	Quoc Viet Hung Nguyen and Thanh Tam Nguyen and Zoltan Miklos and Karl Aberer and Avigdor Gal and Matthias Weidlich	2014 IEEE 30th International Conference on Data Engineering	220--231
+nguyen2013	Quoc Viet Hung Nguyen and Tri Kurniawan Wijaya and Zolt{\'a}n Mikl{\'o}s and Karl Aberer and Eliezer Levy and Victor Shafran and Avigdor Gal and Matthias Weidlich	Conceptual Modeling -- ER 2013, Lecture Notes in Computer Science	212--226
+distribution	Meihui Zhang and Marios Hadjieleftheriou and Beng Chin Ooi and Cecilia M. Procopiuc and Divesh Srivastava	Proceedings of the 2011 ACM SIGMOD International Conference on Management of Data	109--120
+coma	Hong-Hai Do and Erhard Rahm	Proceedings of the 28th International Conference on Very Large Data Bases (VLDB)	610--621
+cupid	Jayant Madhavan and Philip A. Bernstein and Erhard Rahm	Proceedings of the 27th International Conference on Very Large Data Bases (VLDB)	
+wilcoxon	Frank Wilcoxon	Biometrics Bulletin, 1(6)	80
+guo2017	Chuan Guo and Geoff Pleiss and Yu Sun and Kilian Q. Weinberger	Proceedings of the 34th International Conference on Machine Learning (ICML), PMLR 70	1321--1330
+rahm2001	Erhard Rahm and Philip A. Bernstein	The VLDB Journal	334--350
+certa	Tommaso Teofili and Donatella Firmani and Nick Koudas and Vincenzo Martello and Paolo Merialdo and Divesh Srivastava	2022 IEEE 38th International Conference on Data Engineering (ICDE)	2709--2721
+bernstein2011	Philip A. Bernstein and Jayant Madhavan and Erhard Rahm	Proceedings of the VLDB Endowment	695--701
+jellyfish	Haochen Zhang and Yuyang Dong and Chuan Xiao and Masafumi Oyamada	Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing (EMNLP)	8754--8782
+lemon	Nils Barlaug	IEEE Transactions on Knowledge and Data Engineering	1--16
+llmselfexpl	Tommaso Teofili and Donatella Firmani and Nick Koudas and Paolo Merialdo and Divesh Srivastava	Proceedings of the VLDB Endowment, 19(11)	3538--3551
+llmdisrupt	Raul Castro Fernandez and Aaron J. Elmore and Michael J. Franklin and Sanjay Krishnan and Chenhao Tan	Proceedings of the VLDB Endowment, 16(11)	3302--3309
+lotus	Liana Patel and Siddharth Jha and Melissa Pan and Harshit Gupta and Parth Asawa and Carlos Guestrin and Matei Zaharia	Proceedings of the VLDB Endowment, 18(11)	4171--4184
+lshensemble	Erkang Zhu and Fatemeh Nargesian and Ken Q. Pu and Ren{\'e}e J. Miller	Proceedings of the VLDB Endowment, 9(12)	1185--1196
+magneto	Yurong Liu and Eduardo H. M. Pena and A{\'e}cio Santos and Eden Wu and Juliana Freire	Proceedings of the VLDB Endowment, 18(8)	2681--2694
+narayan	Avanika Narayan and Ines Chami and Laurel Orr and Christopher R{\'e}	Proceedings of the VLDB Endowment, 16(4)	738--746
+santos	Aamod Khatiwada and Grace Fan and Roee Shraga and Zixuan Chen and Wolfgang Gatterbauer and Ren{\'e}e J. Miller and Mirek Riedewald	Proceedings of the ACM on Management of Data, 1(1)	1--25
+sbert	Nils Reimers and Iryna Gurevych	Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing (EMNLP-IJCNLP)	3980--3990
+simflood	S. Melnik and H. Garcia-Molina and E. Rahm	Proceedings 18th International Conference on Data Engineering (ICDE)	117--128
+starmie	Grace Fan and Jin Wang and Yuliang Li and Dan Zhang and Ren{\'e}e J. Miller	Proceedings of the VLDB Endowment, 16(7)	1726--1739
+tus	Fatemeh Nargesian and Erkang Zhu and Ken Q. Pu and Ren{\'e}e J. Miller	Proceedings of the VLDB Endowment, 11(7)	813--825
+valentine	Christos Koutras and George Siachamis and Andra Ionescu and Kyriakos Psarakis and Jerry Brons and Marios Fragkoulis and Christoph Lofi and Angela Bonifati and Asterios Katsifodimos	2021 IEEE 37th International Conference on Data Engineering (ICDE)	468--479
+zhang2020crowd	Chen Jason Zhang and Lei Chen and H. V. Jagadish and Mengchen Zhang and Yongxin Tong	IEEE Transactions on Knowledge and Data Engineering, 32(1)	135--151
+zhang2023	Yunjia Zhang and Avrilia Floratou and Joyce Cahoon and Subru Krishnan and Andreas C. M{\"u}ller and Dalitso Banda and Fotis Psallidas and Jignesh M. Patel	2023 IEEE 39th International Conference on Data Engineering (ICDE)	1558--1571
+harmonia	A{\'e}cio Santos and Eduardo H. M. Pena and Roque Lopez and Juliana Freire	arXiv:2502.07132	
+dataagents	Yizhang Zhu and Liangwei Wang and Chenyu Yang and Xiaotian Lin and Boyan Li and Wei Zhou and Xinyu Liu and Zhangyang Peng and Tianqi Luo and Yu Li and Chengliang Chai and Chong Chen and Shimin Di and Ju Fan and Ji Sun and Nan Tang and Fugee Tsung and Jiannan Wang and Chenglin Wu and Yanwei Xu and Shaolei Zhang and Yong Zhang and Xuanhe Zhou and Guoliang Li and Yuyu Luo	arXiv:2510.23587	
+llmem	Ralph Peeters and Aaron Steiner and Christian Bizer	arXiv:2310.11244	
+qwen25	{Qwen Team} and An Yang and others	arXiv:2412.15115	
+docetl	Shreya Shankar and Tristan Chambers and Tarak Shah and Aditya G. Parameswaran and Eugene Wu	Proceedings of the VLDB Endowment, 18(9)	3035--3048
+nguyen2019	Quoc Viet Hung Nguyen and Matthias Weidlich and Thanh Tam Nguyen and Zolt{\'a}n Mikl{\'o}s and Karl Aberer and Avigdor Gal and B. Stantic	Information Systems	

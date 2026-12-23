@@ -1,0 +1,21 @@
+{
+ "model": "claude-sonnet-5-6",
+ "effort": "low",
+ "calls": 2493,
+ "served_by": [
+  "claude-sonnet-5-6"
+ ],
+ "refusals": 0,
+ "parse_failures": 0,
+ "in_tokens": 1947182,
+ "out_tokens": 604592,
+ "cost_usd_list_price": 9.94,
+ "median_latency_s": 2.2,
+ "mean_in_tokens": 781,
+ "mean_out_tokens": 243,
+ "opendata_hard_vs_nollm_holm_p": {
+  "50": 0.094,
+  "100": 0.094,
+  "25": 0.094
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "network": {
+  "n": 150,
+  "pos": 60,
+  "neg": 90,
+  "fp": 90,
+  "fn": 0,
+  "fpr_smoothed": 0.9891304347826086,
+  "fnr_smoothed": 0.016129032258064516
+ },
+ "margin": {
+  "n": 150,
+  "pos": 0,
+  "neg": 150,
+  "fp": 0,
+  "fn": 0,
+  "fpr_smoothed": 0.006578947368421052,
+  "fnr_smoothed": 0.5
+ },
+ "random": {
+  "n": 150,
+  "pos": 39,
+  "neg": 111,
+  "fp": 45,
+  "fn": 0,
+  "fpr_smoothed": 0.40707964601769914,
+  "fnr_smoothed": 0.024390243902439025
+ },
+ "_meta": {
+  "dev_budget": 50,
+  "dev_seeds": [
+   0,
+   1,
+   2
+  ],
+  "ks": [
+   5
+  ],
+  "eps_used_while_collecting": [
+   0.23529411764705882,
+   0.00980392156862745
+  ]
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "qwen2.5-3b-instruct-q4_k_m": {
+  "verify_calls": 729,
+  "citations": 1419,
+  "unsupported_citations": 58,
+  "calls_with_unsupported_citation": 57,
+  "share_calls_unsupported": 0.07818930041152264,
+  "unsupported_by_field": {
+   "cluster_context": 58
+  },
+  "citations_by_field": {
+   "value_overlap": 710,
+   "numeric_stats": 245,
+   "types": 274,
+   "values": 31,
+   "names": 56,
+   "cluster_context": 103
+  }
+ },
+ "qwen2.5-7b-instruct-q4_k_m": {
+  "verify_calls": 550,
+  "citations": 1050,
+  "unsupported_citations": 0,
+  "calls_with_unsupported_citation": 0,
+  "share_calls_unsupported": 0.0,
+  "unsupported_by_field": {},
+  "citations_by_field": {
+   "value_overlap": 566,
+   "numeric_stats": 244,
+   "types": 199,
+   "names": 30,
+   "values": 8,
+   "cluster_context": 3
+  }
+ }
+}
