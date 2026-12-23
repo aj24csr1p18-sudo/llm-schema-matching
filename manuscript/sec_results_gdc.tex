@@ -7,7 +7,7 @@ Table~\ref{tab:gdc} gives the ranking quality of the base scorers on GDC. Networ
 \resizebox{\columnwidth}{!}{\input{tables/tab_gdc}}
 \end{table}
 
-\textbf{LLM reranking with a budget.} Table~\ref{tab:gdcagent} reports Hit@1 when the local 3B LLM (Qwen2.5-3B-Instruct) reranks the top-10 candidates of a budgeted subset of columns. The policies use the same model, prompt and candidate lists. The gold attribute is in the top-10 for 86.8\% of the columns, which bounds every reranker.
+Table~\ref{tab:gdcagent} reports Hit@1 when the local 3B LLM (Qwen2.5-3B-Instruct) reranks the top-10 candidates of a budgeted subset of columns. The policies use the same model, prompt and candidate lists. The gold attribute is in the top-10 for 86.8\% of the columns, which bounds every reranker.
 Reranking \emph{every} column (167 calls) raises Hit@1 from 0.509 to 0.575. The difference is not significant (exact McNemar test, 25 columns gained and 14 lost, $p=0.11$): the model abstains or picks a wrong candidate often enough to undo many of its gains.
 The network policy with 10\% of the budget (17 calls) reaches 0.587, gaining 13 columns and losing none relative to no reranking ($p<0.001$). It is significantly better than margin selection with the same budget (0.527, $p=0.013$) and statistically indistinguishable from reranking everything ($p=0.88$), at one tenth of the calls.
 The gain does not grow with the budget. At 50\% the network policy falls to 0.551 and margin selection reaches 0.587 (difference not significant, $p=0.38$), because propagating a wrong choice to cluster-mates costs more as more choices are made.
@@ -20,4 +20,4 @@ The simulated rerankers (Table~\ref{tab:gdcagent}, top) show the same pattern: t
 \resizebox{\columnwidth}{!}{\input{tables/tab_gdc_agent}}
 \end{table}
 
-\textbf{Cost.} A rerank call to the local model used on average 390 input and 47 output tokens and took 5.6\,s (median 5.5\,s) on 4 CPU cores, so reranking all 167 columns took about 16 minutes. No call failed to parse under the JSON grammar. The model answered ``none of the candidates'' for 70 of the 167 columns.
+In terms of cost, a rerank call to the local model used on average 390 input and 47 output tokens and took 5.6\,s (median 5.5\,s) on 4 CPU cores, so reranking all 167 columns took about 16 minutes. No call failed to parse under the JSON grammar. The model answered ``none of the candidates'' for 70 of the 167 columns.

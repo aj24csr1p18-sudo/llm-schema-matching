@@ -1,19 +1,18 @@
 \section{Discussion and Limitations}
 \label{sec:discussion}
 
-\textbf{What the evidence supports.}
+Our results support five conclusions.
 (1) Network inference produces consistent matchings, with no transitivity or one-to-one violations, whereas pairwise decisions with the same scores violate up to 30\% of link paths. Its effect on F1 depends on the scorer. It is significantly positive for COMA on all domains and for our evidence score on both test domains, and significantly negative for our evidence score and for Similarity Flooding on the development domain.
 (2) Verdicts from a fallible verifier must not be used as hard constraints. In simulation this lowers F1 below the no-verification baseline, and the loss grows with the budget. The soft, calibrated update fixes this using a single quantity, the verifier's error rates, measured on a development domain. With a real 14B verifier, soft updates are significantly better than hard constraints over the 20 test networks at every budget. With the more accurate Claude Sonnet 5.6 they remain significantly better on ChEMBL, where its error rates did not transfer, but not on OpenData, where its test errors were lower than on development data.
 (3) Error rates must be measured on the pairs the policy selects, and the verifier and prompt chosen on those pairs: on such pairs the strict prompt reduced the 14B model's false-positive rate from 0.80 to 0.17 on development data, a larger effect than doubling the model size.
 (4) Calibrated probabilities with a development-chosen abstention band transfer to one test domain (ChEMBL) and fall short of the target accuracy on the other (OpenData).
 (5) Choosing queries by network uncertainty and impact helps most at small budgets. At larger budgets simple margin selection is competitive, and on GDC it is better.
 
-\textbf{What it does not support.}
 We do not claim that our method beats the strongest pairwise matcher on every benchmark: on Valentine-MS an instance-overlap matcher is perfect on two of three domains.
 We do not claim a large or robust gain from real LLM verification over the no-LLM network. With the 14B verifier the gain on OpenData (about $+0.01$ F1) is consistent but not significant. With Claude Sonnet 5.6 it reaches $+0.017$ and $+0.020$ F1 at 50 and 100 calls with hard constraints ($p=0.031$ and $0.039$), but these $p$ values do not survive a Holm correction over the three budgets, and neither verifier improves ChEMBL, where the no-LLM network already reaches 0.981. Three newer open-weight models (Qwen3.5-9B, a 3-bit Qwen3.6-35B-A3B and a 4-bit Gemma-4-26B-A4B) were not better verifiers than the 14B model on our development pairs; we tested one commercial model only.
 Because each verdict shifts an edge by a bounded amount, the method cannot correct a matching by much when the verifier itself is unreliable. This is by design.
 
-\textbf{Limitations of the evaluation.}
+The evaluation has several limitations.
 (i) Valentine-MS uses Unionable tables, which share all attributes. Networks whose sources only partially overlap, which are common in practice, are covered only by GDC, and only as source-to-target mapping.
 (ii) The verifier's error model is pair-independent, with one false-positive and one false-negative rate. Real LLM errors depend on the pair, for example on how ambiguous the names are. The sticky simulation is a pessimistic proxy for this, not a model of it.
 (iii) The development domain is a single domain (TPC-DI), and the calibrator and error rates are transferred across domains without adaptation. On ChEMBL the false-negative rate rose from 0.00 to 0.79 for the 14B verifier and to 0.78 for Claude Sonnet 5.6. The drop in its \textsc{match}-verdict rate flags such shifts without labels, but we have not evaluated a correction.
@@ -21,7 +20,7 @@ Because each verdict shifts an edge by a bounded amount, the method cannot corre
 (v) On GDC, as in Magneto's benchmark, only source columns with a gold attribute are scored.
 (vi) We could not run Magneto's LLM-reranking variant with a commercial model. We evaluate its retriever, and we evaluate LLM reranking with our local 3B model under all policies; we did not rerun GDC with the 14B model or with Claude.
 
-\textbf{Relation to agentic data engineering.} The agent here is deliberately narrow. It plans which question to ask, acts by calling a model, integrates the answer under explicit integrity constraints, and reflects when those constraints are violated.
+Finally, we relate this work to agentic data engineering. The agent here is deliberately narrow. It plans which question to ask, acts by calling a model, integrates the answer under explicit integrity constraints, and reflects when those constraints are violated.
 In our view this structure is what makes the behaviour auditable: the data-management component, constrained inference, decides what the LLM is asked and how much its answer counts. Every decision traces back to scores, verdicts and constraints, and every LLM call is logged.
 
 \section{Conclusion}

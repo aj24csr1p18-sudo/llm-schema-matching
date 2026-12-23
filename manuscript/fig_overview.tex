@@ -1,22 +1,26 @@
 \begin{figure*}[t]
 \centering
-\begin{tikzpicture}[node distance=4mm and 7mm, every node/.style={font=\footnotesize},
-  box/.style={draw, rounded corners, align=center, minimum height=10mm, text width=27mm, fill=gray!8},
+\begin{tikzpicture}[every node/.style={font=\footnotesize},
+  box/.style={draw, rounded corners, align=center, minimum height=15mm, text width=33mm, fill=gray!8},
   arr/.style={-{Stealth[length=2mm]}, thick}]
-\node[box] (src) {Sources $T_1..T_n$\\(columns, values)};
-\node[box, right=of src] (score) {Base scorer\\$s(x,y)$, evidence channels};
-\node[box, right=of score] (infer) {\textsc{Infer}: constrained\\clustering (C1, C2)};
-\node[box, right=of infer] (out) {Clusters $\mathcal{C}$\\links $L(\mathcal{C})$};
-\node[box, below=9mm of infer] (plan) {Plan: priority $\pi$\\(uncertainty, disagreement, impact)};
-\node[box, below=9mm of score] (ver) {LLM verifier\\evidence card $\to$ verdict};
-\node[box, below=9mm of out] (check) {Check: verdict\\contradicted? re-ask once};
-\node[box, below=9mm of src, fill=white] (cal) {Dev domain only:\\$\tau$, calibrator $\alpha$, $\hat\varepsilon$};
-\draw[arr] (src) -- (score); \draw[arr] (score) -- (infer); \draw[arr] (infer) -- (out);
-\draw[arr] (infer) -- (plan); \draw[arr] (plan) -- (ver);
-\draw[arr] (ver.north) -- node[right, align=left]{soft update, Eq.~(\ref{eq:soft})} (score.south);
-\draw[arr] (check.west) -- (plan.east);
-\draw[arr, dashed] (out.south) -- (check.north);
-\draw[arr, dotted] (cal.north) -- (src.south -| cal.north) ; \draw[arr, dotted] (cal.east) -- (ver.west);
+\def\dx{43mm}\def\dy{22mm}
+\node[box] (src)   at (0,0)       {Sources $T_1,\dots,T_n$\\(columns, values)};
+\node[box] (score) at (\dx,0)     {Base scorer $s(x,y)$\\(evidence channels)};
+\node[box] (infer) at (2*\dx,0)   {\textsc{Infer}: constrained\\clustering (C1, C2)};
+\node[box] (out)   at (3*\dx,0)   {Output: clusters $\mathcal{C}$,\\links $L(\mathcal{C})$};
+\node[box, fill=white, dashed] (cal) at (0,-\dy) {Development domain:\\$\tau$, calibrator, $\hat\varepsilon$};
+\node[box] (ver)   at (\dx,-\dy)   {Verify: LLM reads\\evidence card};
+\node[box] (plan)  at (2*\dx,-\dy) {Plan: priority $\pi$\\uncertainty, disagreement\\and impact};
+\node[box] (check) at (3*\dx,-\dy) {Check: verdict\\contradicted? re-ask};
+\draw[arr] (src) -- (score);
+\draw[arr] (score) -- (infer);
+\draw[arr] (infer) -- (out);
+\draw[arr] (infer) -- (plan);
+\draw[arr] (plan) -- (ver);
+\draw[arr] (ver) -- node[left, align=right, font=\scriptsize]{soft update\\Eq.~(\ref{eq:soft})} (score);
+\draw[arr] (out) -- (check);
+\draw[arr] (check) -- (plan);
+\draw[arr, dashed] (cal) -- (ver);
 \end{tikzpicture}
 \caption{Overview. Pairwise scores feed constrained network inference. Under a budget, the agent plans which candidate to verify, asks the LLM, updates that edge's score softly using the error rate measured on the development domain, re-infers the network, and re-asks once if the result contradicts a verdict.}
 \label{fig:overview}

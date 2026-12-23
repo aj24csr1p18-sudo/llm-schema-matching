@@ -1,22 +1,22 @@
 \section{Problem Definition}
 \label{sec:problem}
 
-\textbf{Sources and column graph.} We are given tables $T_1,\dots,T_n$. Column $c$ of table $T_t$ is the node $(t,c)$; it carries a name and a sample of values.
+We are given tables $T_1,\dots,T_n$. Column $c$ of table $T_t$ is the node $(t,c)$; it carries a name and a sample of values.
 Following the no-merge principle of SAGE~\cite{sage}, columns are never merged into a single node, even if their names are equal, so that every decision stays attributable to a pair of concrete columns.
 A pairwise scorer assigns $s(x,y)\in[0,1]$ to every pair of nodes in different tables. The scorer is a black box to the rest of the method.
 
-\textbf{Output.} A partition $\mathcal{C}$ of the nodes into clusters, each cluster standing for one real-world attribute, subject to
+The output is a partition $\mathcal{C}$ of the nodes into clusters, each cluster standing for one real-world attribute, subject to
 \begin{itemize}
 \item \textbf{(C1) one-to-one}: a cluster contains at most one column per table;
 \item \textbf{(C2) transitivity}: the predicted links are all node pairs inside a cluster. C2 then holds by construction.
 \end{itemize}
 The predicted link set is $L(\mathcal{C})=\{\{x,y\} : x\neq y \text{ in the same cluster}\}$. Pairwise matchers output a set of links that need not satisfy C2. We measure such violations as the fraction of link paths $x$--$y$--$z$ whose closing link $x$--$z$ is absent.
 
-\textbf{Verifier.} An oracle $\mathcal{O}$ answers $\mathcal{O}(x,y,\kappa)\in\{\textsc{match},\textsc{no-match}\}$ for a pair and an optional context $\kappa$. Each call has a cost; we count calls, and for the real LLM we also report tokens and wall-clock time.
+The agent can consult a verifier, modelled as an oracle $\mathcal{O}$ that answers $\mathcal{O}(x,y,\kappa)\in\{\textsc{match},\textsc{no-match}\}$ for a pair and an optional context $\kappa$. Each call has a cost; we count calls, and for the real LLM we also report tokens and wall-clock time.
 $\mathcal{O}$ errs, at a rate that is substantial and unknown in advance. We model it as wrong with probability $\varepsilon$, independent of the pair (the \emph{independent} model), or as wrong consistently on a pair however often it is asked (the \emph{sticky} model, a pessimistic model of LLM errors).
 The verifier's true $\varepsilon$ is unknown to the method; it uses an estimate $\hat\varepsilon$ obtained on a development domain.
 
-\textbf{Task.} Given a budget of $B$ calls, maximise the F1 of $L(\mathcal{C})$ against the gold links.
+The task is as follows: given a budget of $B$ calls, maximise the F1 of $L(\mathcal{C})$ against the gold links.
 
 \section{Method}
 \label{sec:method}
@@ -63,7 +63,7 @@ First, it changes only the verified edge. Inference is then re-run, and the chan
 Second, with no verdicts the scores, and hence the output, are exactly those of the no-LLM network; any difference in the experiments is caused by verdicts.
 Third, the size of the shift is set by $\hat\varepsilon$, which is measured, not tuned: a less reliable verifier moves scores less.
 
-\textbf{Properties.} The following properties follow directly from the construction. We state them because they separate the soft update from the hard-constraint approach.
+The following properties follow directly from the construction. We state them because they separate the soft update from the hard-constraint approach.
 
 \begin{proposition}[No-verdict equivalence]
 With an empty verdict set, the output of Algorithm~\ref{alg:agent} equals $\textsc{Infer}(s,\tau)$, the no-LLM network.
@@ -81,28 +81,28 @@ Immediate from Eq.~\eqref{eq:soft} and the definition of average linkage.
 
 By contrast, a single must-link constraint merges the clusters $A\ni x$ and $B\ni y$ whenever C1 allows it, which adds $|A||B|$ links at once. If the verdict is wrong, all of these links may be wrong, and no later evidence other than a cannot-link on the same pair can undo the merge. A single cannot-link permanently separates two clusters. Because the soft update bounds the influence of each verdict and scales it by measured error rates, a verifier with a high false-positive rate has little power to merge clusters, while its reliable \textsc{no-match} verdicts keep their full effect. We use this asymmetric form ($\hat f_P\neq\hat f_N$) with the real LLM, whose two error rates differ widely (Section~\ref{sec:q3}).
 
-\textbf{On-policy error estimation.} The error rates of a verifier depend on which pairs it is asked about. A policy that seeks uncertain pairs asks about harder pairs than a random sample contains, so error rates measured on random pairs under-estimate the errors the policy will actually meet. We therefore estimate $\hat f_P,\hat f_N$ separately for each query policy, by running that policy on development-domain networks with the verifier and comparing its verdicts with the gold labels (add-one smoothing). Section~\ref{sec:q3} compares this with the random-sample estimate.
+The error rates of a verifier depend on which pairs it is asked about. A policy that seeks uncertain pairs asks about harder pairs than a random sample contains, so error rates measured on random pairs under-estimate the errors the policy will actually meet. We therefore estimate $\hat f_P,\hat f_N$ separately for each query policy, by running that policy on development-domain networks with the verifier and comparing its verdicts with the gold labels (add-one smoothing). Section~\ref{sec:q3} compares this with the random-sample estimate.
 
 \subsection{Budgeted verification loop}
 \label{sec:agent}
 The agent repeats \emph{plan}, \emph{verify}, \emph{propagate} and \emph{check} until the budget is spent (Algorithm~\ref{alg:agent}).
 
-\textbf{Candidates.} For each table pair, each column's top-3 partners in the other table in either direction, with score at least 0.05.
+The candidates are, for each table pair, each column's top-3 partners in the other table in either direction, provided their score is at least 0.05.
 
-\textbf{Plan.} Unverified candidates are ranked by
+In the \emph{plan} step, unverified candidates are ranked by
 \begin{equation}
 \pi(x,y)=\big(u(x,y)+d(x,y)\big)\cdot\tfrac12\big(|C(x)|+|C(y)|\big),
 \label{eq:priority}
 \end{equation}
 where $u=1-\min\!\big(1,|s-\tau|/\max(\tau,1-\tau)\big)$ is closeness to the decision boundary; $d\in\{0,1\}$ is 1 when the independent pairwise decision and the current network decision disagree on the pair; and $|C(\cdot)|$ is the size of a node's current cluster, so a verdict that can join or split large clusters ranks higher. The top $b$ candidates (batch size $b=10$) are verified.
 
-\textbf{Verify.} The verifier receives an \emph{evidence card} with both columns' names, frequent values, types, numeric statistics and value containment, with source names anonymised (S1, S2, \dots). It returns a structured answer: verdict, confidence, the evidence fields it relied on, and a short reason.
+In the \emph{verify} step, the verifier receives an \emph{evidence card} with both columns' names, frequent values, types, numeric statistics and value containment, with source names anonymised (S1, S2, \dots). It returns a structured answer: verdict, confidence, the evidence fields it relied on, and a short reason.
 
-\textbf{Propagate.} Each verdict updates its edge by Eq.~\eqref{eq:soft}, and the network is re-inferred.
+In the \emph{propagate} step, each verdict updates its edge by Eq.~\eqref{eq:soft}, and the network is re-inferred.
 
-\textbf{Check.} If the new network contradicts a verdict, for example a \textsc{match} whose columns end up in different clusters because of C1, the pair is asked once more with a context stating that the earlier verdict conflicts with the rest of the network. The re-ask counts against the budget. This is the only form of self-reflection: it is triggered by a constraint violation, not by the model's own judgement.
+In the \emph{check} step, if the new network contradicts a verdict, for example a \textsc{match} whose columns end up in different clusters because of C1, the pair is asked once more with a context stating that the earlier verdict conflicts with the rest of the network. The re-ask counts against the budget. This is the only form of self-reflection: it is triggered by a constraint violation, not by the model's own judgement.
 
-\textbf{Ablations.} \emph{margin} ranks by $u$ only (no network signal); \emph{random} picks uniformly (seeded); \emph{topscore} picks the highest scores; \emph{no-propagation} decides each table pair independently (pairwise rule) on the updated scores, so a verdict can affect only its own table pair; \emph{no-selfcheck} drops the check step; \emph{hard} applies verdicts as must-link and cannot-link constraints, i.e., treats them as validated correspondences.
+We compare the network policy with several ablations: \emph{margin} ranks by $u$ only (no network signal); \emph{random} picks uniformly (seeded); \emph{topscore} picks the highest scores; \emph{no-propagation} decides each table pair independently (pairwise rule) on the updated scores, so a verdict can affect only its own table pair; \emph{no-selfcheck} drops the check step; \emph{hard} applies verdicts as must-link and cannot-link constraints, i.e., treats them as validated correspondences.
 
 \begin{algorithm}[t]
 \caption{Consistency-guided budgeted verification}
