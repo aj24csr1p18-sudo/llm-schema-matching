@@ -1,10 +1,10 @@
-We now replace the simulated verifier with real LLMs. We first use three sizes of one open-weight family, Qwen2.5-3B-, 7B- and 14B-Instruct. All three are 4-bit quantised and run locally on CPU (Section~\ref{sec:setup}). The 14B model is the largest that fits in the 15\,GB of memory available to us. A commercial model is added later in this section.
+We now replace the simulated verifier with real LLMs. We first use three sizes of one open-weight family, Qwen2.5-3B-, 7B- and 14B-Instruct. All three are 4-bit quantised and run locally on CPU (Section~\ref{sec:setup}). The 14B model is the largest that fits in the 15\,GB of memory available to us.
 
 The verifier is much less reliable on the pairs that a policy selects. Table~\ref{tab:llmdev} reports the error rates of the 3B and 7B models on the development domain.
 On a balanced random sample of candidate pairs, the false-positive rate is 0.23 for the 3B model and 0.06 for the 7B model, and neither model rejects a true match.
 On the pairs selected by the network policy, however, the false-positive rates are 1.00 (3B) and 0.78 (7B). The 3B model accepts every one of the 90 non-matching pairs it is shown.
 The network policy seeks pairs on which the evidence is ambiguous. These are near-duplicate attributes with overlapping values and similar names, such as a count of cars and a count of credit cards, and they are exactly the pairs on which a small LLM answers \textsc{match}.
-The margin policy, in contrast, selects only easy non-matches near the threshold. The 3B model rejects them correctly, but these verdicts change nothing.
+The margin policy, in contrast, selects easy non-matches, whose correct rejection changes nothing.
 Error rates measured on random pairs would therefore understate the false-positive rate seen by the soft update by a factor of 3 to 4. This is why we estimate the error rates on-policy (Section~\ref{sec:soft}).
 Both models are reliable in one direction: on the development pairs selected by the network policy, neither rejected a true match. Their \textsc{no-match} verdicts therefore carry strong evidence, while their \textsc{match} verdicts carry little.
 

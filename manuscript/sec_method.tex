@@ -63,7 +63,7 @@ First, it changes only the verified edge. Inference is then re-run, and the chan
 Second, without verdicts, the scores and therefore the output are exactly those of the no-LLM network. Any difference in the experiments is thus caused by verdicts.
 Third, the size of the shift is determined by $\hat\varepsilon$, which is measured rather than tuned. A less reliable verifier therefore moves the scores less.
 
-Two formal properties follow directly from the construction. We state them because they distinguish the soft update from the hard-constraint approach.
+Two formal properties distinguish the soft update from the hard-constraint approach.
 
 \begin{proposition}[No-verdict equivalence]
 With an empty verdict set, the output of Algorithm~\ref{alg:agent} equals $\textsc{Infer}(s,\tau)$, the no-LLM network.
