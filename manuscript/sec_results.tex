@@ -23,9 +23,9 @@ Network inference removes all transitivity violations. With pairwise decisions, 
 Its effect on F1 depends on the scorer and the domain. With our evidence score, network inference is significantly better on both test domains (ChEMBL 0.982 vs.\ 0.963, OpenData 0.892 vs.\ 0.879). The gain comes from recall: on ChEMBL recall rises from 0.934 to 0.976 while precision is essentially unchanged.
 It is significantly \emph{worse} on the development domain TPC-DI (0.935 vs.\ 0.951), even though its threshold was tuned there.
 With COMA, network inference is significantly better on all three domains. With Similarity Flooding it is worse on TPC-DI and not significantly different on the test domains. With the name embedding alone the two rules do not differ significantly.
-So network inference is not uniformly beneficial: it helps when the scorer's errors are inconsistent across table pairs (missing links that other paths recover) and can hurt when a strong pairwise scorer is already near the ceiling.
+So network inference is not uniformly beneficial: it helps when the scorer's errors are inconsistent across table pairs (missing links that other paths recover) and can reduce F1 when a strong pairwise scorer is already near the ceiling.
 
-An instance-overlap matcher solves two of the three domains. Valentine's Jaccard--Levenshtein matcher reaches F1 1.000 on TPC-DI and OpenData and 0.905 on ChEMBL under both decision rules, with no violations. In the Unionable scenario all tables are drawn from the same underlying table, so value overlap is very informative.
+An instance-overlap matcher is perfect on two of the three domains. Valentine's Jaccard--Levenshtein matcher reaches F1 1.000 on TPC-DI and OpenData and 0.905 on ChEMBL under both decision rules, with no violations. In the Unionable scenario all tables are drawn from the same underlying table, so value overlap is very informative.
 On OpenData no method in this paper improves on it. On ChEMBL, where Jaccard--Levenshtein misses 17\% of the links, the evidence score with network inference is higher (0.982).
 We therefore read Valentine-MS mainly as a controlled test of consistency and verification under name noise, and use GDC (Q4), where values do not overlap in this way, as the harder benchmark.
 
@@ -54,16 +54,16 @@ These are simulations, not LLM results. Table~\ref{tab:sim} reports $p=0.1$, wit
 \resizebox{\columnwidth}{!}{\input{tables/tab_sim_p10}}
 \end{table}
 
-Hard constraints from a noisy verifier hurt, and more so as the budget grows. At $p=0.1$, using verdicts as must-link and cannot-link constraints lowers F1 from 0.934 to 0.808 on TPC-DI, from 0.981 to 0.834 on ChEMBL, and from 0.897 to 0.856 on OpenData at $B=200$. Each wrong verdict is propagated and cannot be undone.
+Hard constraints from a noisy verifier reduce F1, and more so as the budget grows. At $p=0.1$, using verdicts as must-link and cannot-link constraints lowers F1 from 0.934 to 0.808 on TPC-DI, from 0.981 to 0.834 on ChEMBL, and from 0.897 to 0.856 on OpenData at $B=200$. Each wrong verdict is propagated and cannot be undone.
 With a perfect verifier ($p=0$), hard constraints do work: on TPC-DI F1 rises from 0.934 to 0.976 at $B=100$ (Table~S1 in the supplementary material). Treating noisy verdicts as correct, not network propagation itself, is what fails under noise.
 
 Soft updates are robust. With the same verdicts, soft updates (Eq.~\ref{eq:soft}) improve F1 monotonically with budget on TPC-DI (0.934 to 0.980 at $B=200$) and ChEMBL (0.981 to 0.995), and on OpenData (0.897 to 0.916).
 At $B=100$, soft/network is better than hard/network on all three domains (paired Wilcoxon over 10 networks, $p=0.002$ in each domain).
 
-The network-guided policy is best on the development domain and comparable on the test domains. On TPC-DI at $B=100$, soft/network beats margin, random and top-score selection by 0.034 F1 in each case ($p\le0.047$). On ChEMBL the differences from margin and random are small and not significant at $B=100$. On OpenData soft/network is the only policy whose F1 rises clearly with budget, but its advantage over margin and random selection at $B=100$ is not significant ($p=0.20$ and $0.65$).
+The network-guided policy is best on the development domain and comparable on the test domains. On TPC-DI at $B=100$, soft/network outperforms margin, random and top-score selection by 0.034 F1 in each case ($p\le0.047$). On ChEMBL the differences from margin and random are small and not significant at $B=100$. On OpenData soft/network is the only policy whose F1 rises clearly with budget, but its advantage over margin and random selection at $B=100$ is not significant ($p=0.20$ and $0.65$).
 Margin and top-score selection often do not change F1 at all: they spend the budget on pairs whose decisions are already right, which the verdicts confirm without changing any decision.
 
-Propagation is what turns verdicts into gains. Without propagation, each table pair is decided independently on the updated scores, and verdicts barely change F1: it stays at 0.951 on TPC-DI and moves from 0.977 to 0.981 on ChEMBL at $B=200$ ($p=0.1$). One soft update rarely moves a score across the pairwise decision boundary. Within the network, the same update changes average linkages and therefore whole clusters.
+Propagation is the step that turns verdicts into gains. Without propagation, each table pair is decided independently on the updated scores, and verdicts change F1 only slightly: it stays at 0.951 on TPC-DI and moves from 0.977 to 0.981 on ChEMBL at $B=200$ ($p=0.1$). One soft update rarely moves a score across the pairwise decision boundary. Within the network, the same update changes average linkages and therefore whole clusters.
 
 Correlated errors reduce the gain, and can remove it. With a sticky verifier, which repeats a wrong answer when re-asked, soft/network still improves on no verification on TPC-DI (0.968 at $B=200$, against 0.980 with independent errors) and ChEMBL (0.989). On OpenData the gain disappears: F1 is 0.900 at $B=200$ with $p=0.1$, against 0.897 without verification, and at $p=0.2$ the sticky verifier lowers it to 0.886.
 The check step helps when errors are independent and the verifier is noisier: at $p=0.2$ on TPC-DI, F1 at $B=200$ is 0.971 with it and 0.948 without (Table~S2 in the supplementary material).

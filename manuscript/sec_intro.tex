@@ -5,12 +5,12 @@ Integrating data from many heterogeneous sources starts with schema matching: de
 Recent matchers use pre-trained and large language models (LLMs) as scorers or rerankers~\cite{zhang2023,magneto,narayan}, and LLM \emph{agents} are now proposed as orchestrators of whole data-engineering pipelines~\cite{harmonia,lotus,docetl}.
 Two properties of these systems limit their use when many sources are integrated at once.
 
-The first is that decisions are pairwise. Matchers, LLM-based ones included, decide one source--target pair at a time~\cite{valentine,magneto}.
+The first is that decisions are pairwise. Existing matchers, including those based on LLMs, decide one source--target pair at a time~\cite{valentine,magneto}.
 With $n$ sources there are $\binom{n}{2}$ such decisions, and nothing forces them to agree: column $a$ may be matched to $b$ and $b$ to $c$ while $a$ is not matched to $c$, or two columns of the same table may be matched to one column of another.
-Such inconsistencies are not cosmetic. Every downstream integrated view must resolve them, usually by hand.
+These inconsistencies matter in practice, because every downstream integrated view must resolve them, usually manually.
 
 The second is that LLM verification is used as if it were free and correct. When an LLM checks candidate matches, either every candidate is sent to it (cost grows with the number of candidates) or a fixed top-$k$ is, and its verdicts are applied as final decisions.
-Yet an LLM verifier is \emph{noisy}: it answers the yes/no question ``do these two columns match?'' at a cost, and its answer is sometimes wrong. It makes errors, its errors are correlated (asking twice rarely helps), and the explanations it gives need not be faithful to what drove its answer~\cite{jacovi,llmselfexpl}.
+Yet an LLM verifier is \emph{noisy}: it answers the yes/no question ``do these two columns match?'' at a cost, and its answer is sometimes wrong. It makes errors, its errors are correlated (asking the same question again seldom corrects them), and the explanations it gives need not be faithful to what drove its answer~\cite{jacovi,llmselfexpl}.
 
 Integrity constraints across a \emph{network} of schemas, and budgeted reconciliation with a human expert, were studied before LLMs as schema matching networks~\cite{nguyen2013,nguyen2014}.
 That line of work designed reconciliation around a human expert who validates correspondences, and later treated the integrity constraints themselves as probabilistic~\cite{nguyen2019}. A natural way to carry it over to an LLM is to apply each verdict as a hard constraint and propagate it.
