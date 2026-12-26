@@ -1,4 +1,5 @@
-Table~\ref{tab:gdc} gives the ranking quality of the base scorers on GDC. Network consensus, which mixes a column's target ranking with its cluster-mates' rankings, does not improve MRR (0.638 for both rules with the evidence score; paired Wilcoxon $p=0.84$ over 167 columns). It raises Hit@1 slightly and lowers Hit@3 and Hit@5. On this benchmark, then, consistency across studies is not a useful signal for the \emph{ranking} itself. We report this as a negative result. For reference, Magneto's zero-shot retriever, run from the authors' code on the same columns, reaches MRR 0.619 (0.595 with its bipartite reranker). Our evidence score with pairwise decisions reaches 0.638; the difference from the zero-shot retriever is not significant (paired Wilcoxon $p=0.40$).
+Table~\ref{tab:gdc} gives the ranking quality of the base scorers on GDC. Network consensus mixes a column's target ranking with the rankings of its cluster-mates. It does not improve MRR, which is 0.638 for both rules with the evidence score (paired Wilcoxon test over 167 columns, $p=0.84$). It raises Hit@1 slightly and lowers Hit@3 and Hit@5. On this benchmark, consistency across studies is therefore not a useful signal for the \emph{ranking} itself, and we report this as a negative result.
+For reference, Magneto's zero-shot retriever, run from the authors' code on the same columns, reaches MRR 0.619, and 0.595 with its bipartite reranker. Our evidence score with pairwise decisions reaches 0.638, but its difference from the zero-shot retriever is not significant (paired Wilcoxon test, $p=0.40$).
 
 \begin{table}[t]
 \caption{GDC: ranking of the gold GDC attribute for 167 labelled source columns. Network: consensus with cluster-mates, $\tau$ and $\beta$ chosen by leave-one-study-out.}
@@ -7,11 +8,11 @@ Table~\ref{tab:gdc} gives the ranking quality of the base scorers on GDC. Networ
 \resizebox{\columnwidth}{!}{\input{tables/tab_gdc}}
 \end{table}
 
-Table~\ref{tab:gdcagent} reports Hit@1 when the local 3B LLM (Qwen2.5-3B-Instruct) reranks the top-10 candidates of a budgeted subset of columns. The policies use the same model, prompt and candidate lists. The gold attribute is in the top-10 for 86.8\% of the columns, which bounds every reranker.
-Reranking \emph{every} column (167 calls) raises Hit@1 from 0.509 to 0.575. The difference is not significant (exact McNemar test, 25 columns gained and 14 lost, $p=0.11$): the model abstains or picks a wrong candidate often enough to undo many of its gains.
-The network policy with 10\% of the budget (17 calls) reaches 0.587, gaining 13 columns and losing none relative to no reranking ($p<0.001$). It is significantly better than margin selection with the same budget (0.527, $p=0.013$) and statistically indistinguishable from reranking everything ($p=0.88$), at one tenth of the calls.
-The gain does not grow with the budget. At 50\% the network policy falls to 0.551 and margin selection reaches 0.587 (difference not significant, $p=0.38$), because propagating a wrong choice to cluster-mates costs more as more choices are made.
-The simulated rerankers (Table~\ref{tab:gdcagent}, top) show the same pattern: the network policy is best at 10--25\% and margin is best at 50\%.
+Table~\ref{tab:gdcagent} reports Hit@1 when a local 3B LLM (Qwen2.5-3B-Instruct) reranks the top-10 candidates of a budgeted subset of columns. All policies use the same model, prompt and candidate lists. The gold attribute is in the top-10 list for 86.8\% of the columns, which is an upper bound for every reranker.
+Reranking \emph{every} column (167 calls) raises Hit@1 from 0.509 to 0.575. This difference is not significant (exact McNemar test, 25 columns gained and 14 lost, $p=0.11$), because the model abstains or picks a wrong candidate often enough to undo many of its gains.
+With 10\% of the budget (17 calls), the network policy reaches 0.587. Compared with no reranking, it gains 13 columns and loses none ($p<0.001$). It is significantly better than margin selection with the same budget (0.527, $p=0.013$), and statistically indistinguishable from reranking every column ($p=0.88$) while using one tenth of the calls.
+The gain does not grow with the budget. At 50\%, the network policy falls to 0.551, while margin selection reaches 0.587 (difference not significant, $p=0.38$). The reason is that propagating a wrong choice to cluster-mates costs more as more choices are made.
+The simulated rerankers (Table~\ref{tab:gdcagent}, top) show the same pattern: the network policy is best at 10--25\%, and margin selection is best at 50\%.
 
 \begin{table}[t]
 \caption{GDC: Hit@1 after budgeted reranking of the top-10 candidates, by the share of the 167 columns sent to the verifier. Simulated rerankers (sim, error $p$; mean of 5 seeds) and the real local LLM (Qwen2.5-3B-Instruct, Q4\_K\_M). Random policy for the LLM: mean of 5 seeds.}
@@ -20,4 +21,4 @@ The simulated rerankers (Table~\ref{tab:gdcagent}, top) show the same pattern: t
 \resizebox{\columnwidth}{!}{\input{tables/tab_gdc_agent}}
 \end{table}
 
-In terms of cost, a rerank call to the local model used on average 390 input and 47 output tokens and took 5.6\,s (median 5.5\,s) on 4 CPU cores, so reranking all 167 columns took about 16 minutes. No call failed to parse under the JSON grammar. The model answered ``none of the candidates'' for 70 of the 167 columns.
+On 4 CPU cores, a rerank call to the local model used on average 390 input and 47 output tokens and took 5.6\,s (median 5.5\,s). Reranking all 167 columns therefore took about 16 minutes. Every answer parsed under the JSON grammar. The model answered ``none of the candidates'' for 70 of the 167 columns.

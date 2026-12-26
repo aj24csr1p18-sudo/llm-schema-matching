@@ -1,15 +1,15 @@
 \section{Results}
 \label{sec:exp}
 
-We answer four questions.
-\textbf{Q1:} Does network inference improve on pairwise decisions with the same scores?
-\textbf{Q2:} How should verdicts from a noisy verifier be used, hard or soft, and which query policy spends a budget best?
-\textbf{Q3:} What do real open-weight LLMs achieve as the verifier, how should the verifier be chosen, and at what cost?
-\textbf{Q4:} Do the findings carry over to the GDC target-schema setting?
+This section answers four questions.
+(Q1) Does network inference improve on pairwise decisions made with the same scores?
+(Q2) Should verdicts from a noisy verifier be applied as hard constraints or as soft evidence, and which query policy makes the best use of a budget?
+(Q3) How well do real LLMs work as the verifier, how should the verifier be chosen, and at what cost?
+(Q4) Do the findings carry over to mapping onto a target schema (GDC)?
 
 \subsection{Q1: network inference versus pairwise decisions}
 \label{sec:q1}
-Table~\ref{tab:network} compares the two decision rules for six base scorers on Valentine-MS, over 15 networks per domain ($k\in\{3,5,10\}$, five seeds). Thresholds are tuned separately for each rule on TPC-DI.
+Table~\ref{tab:network} compares the two decision rules for six base scorers on Valentine-MS. Each domain has 15 networks ($k\in\{3,5,10\}$, five seeds), and the thresholds of each rule are tuned separately on TPC-DI.
 
 \begin{table*}[t]
 \caption{Valentine-MS link F1, pairwise decisions (pair) versus network inference (net), with the same scores. Mean over 15 networks per domain. $p$: two-sided Wilcoxon signed-rank test over paired networks. Bold: significantly better at $p<0.05$. TPC-DI is the development domain on which thresholds were tuned.}
@@ -18,20 +18,20 @@ Table~\ref{tab:network} compares the two decision rules for six base scorers on 
 \input{tables/tab_network}
 \end{table*}
 
-Network inference removes all transitivity violations. With pairwise decisions, the evidence score produces violations on 1.9\% (ChEMBL) to 10.2\% (OpenData) of link paths, and COMA on 10.8--17.8\%. Network inference has none, by construction.
+Network inference removes all transitivity violations. With pairwise decisions, the evidence score violates transitivity on 1.9\% (ChEMBL) to 10.2\% (OpenData) of link paths, and COMA on 10.8--17.8\%. Network inference has no violations, by construction.
 
-Its effect on F1 depends on the scorer and the domain. With our evidence score, network inference is significantly better on both test domains (ChEMBL 0.982 vs.\ 0.963, OpenData 0.892 vs.\ 0.879). The gain comes from recall: on ChEMBL recall rises from 0.934 to 0.976 while precision is essentially unchanged.
-It is significantly \emph{worse} on the development domain TPC-DI (0.935 vs.\ 0.951), even though its threshold was tuned there.
-With COMA, network inference is significantly better on all three domains. With Similarity Flooding it is worse on TPC-DI and not significantly different on the test domains. With the name embedding alone the two rules do not differ significantly.
-So network inference is not uniformly beneficial: it helps when the scorer's errors are inconsistent across table pairs (missing links that other paths recover) and can reduce F1 when a strong pairwise scorer is already near the ceiling.
+The effect on F1 depends on the scorer and the domain. With our evidence score, network inference is significantly better on both test domains (ChEMBL 0.982 vs.\ 0.963; OpenData 0.892 vs.\ 0.879). The gain comes from recall. On ChEMBL, for example, recall rises from 0.934 to 0.976, while precision is essentially unchanged.
+On the development domain TPC-DI, however, network inference is significantly \emph{worse} (0.935 vs.\ 0.951), even though its threshold was tuned there.
+With COMA, network inference is significantly better on all three domains. With Similarity Flooding, it is worse on TPC-DI and not significantly different on the test domains. With the name embedding alone, the two rules do not differ significantly.
+Network inference is therefore not uniformly beneficial. It helps when the scorer's errors are inconsistent across table pairs, because links missed in one table pair are recovered through other paths. It can reduce F1 when a strong pairwise scorer is already close to the ceiling.
 
-An instance-overlap matcher is perfect on two of the three domains. Valentine's Jaccard--Levenshtein matcher reaches F1 1.000 on TPC-DI and OpenData and 0.905 on ChEMBL under both decision rules, with no violations. In the Unionable scenario all tables are drawn from the same underlying table, so value overlap is very informative.
-On OpenData no method in this paper improves on it. On ChEMBL, where Jaccard--Levenshtein misses 17\% of the links, the evidence score with network inference is higher (0.982).
-We therefore read Valentine-MS mainly as a controlled test of consistency and verification under name noise, and use GDC (Q4), where values do not overlap in this way, as the harder benchmark.
+An instance-overlap matcher is perfect on two of the three domains. Under both decision rules, Valentine's Jaccard--Levenshtein matcher reaches F1 1.000 on TPC-DI and OpenData and 0.905 on ChEMBL, with no violations. In the Unionable scenario, all tables are drawn from the same underlying table, so value overlap is very informative.
+On OpenData, no method in this paper improves on this matcher. On ChEMBL, where Jaccard--Levenshtein misses 17\% of the links, the evidence score with network inference is higher (0.982).
+We therefore regard Valentine-MS mainly as a controlled test of consistency and verification under name noise. GDC (Q4), where values do not overlap in this way, serves as the harder benchmark.
 
 \subsection{Calibrated probabilities and abstention}
 \label{sec:calib}
-An agent that acts on a correspondence needs a probability it can threshold, and a rule for when to defer instead of deciding. We map the evidence score to $P(\text{match})$ with the Platt calibrator of Section~\ref{sec:method} (fitted on TPC-DI only) and choose an abstention band $[\ell,h]$ on TPC-DI: candidates with $P\ge h$ are accepted, those with $P\le \ell$ rejected, and the rest are deferred to the verifier. The band is the widest one whose automatic decisions reach a target accuracy on dev; it is then applied unchanged to the test domains. Table~\ref{tab:calib} reports the candidate pairs of the ten networks per domain ($k\in\{5,10\}$, five seeds; a pair that occurs in several networks is counted once per network).
+An agent that acts on a correspondence needs a probability that it can threshold, and a rule for deferring instead of deciding. We map the evidence score to $P(\text{match})$ with the Platt calibrator of Section~\ref{sec:method}, fitted on TPC-DI only. We also choose an abstention band $[\ell,h]$ on TPC-DI. Candidates with $P\ge h$ are accepted, those with $P\le \ell$ are rejected, and the rest are deferred to the verifier. The band is the widest one whose automatic decisions reach a target accuracy on the development domain, and it is applied unchanged to the test domains. Table~\ref{tab:calib} reports the results on the candidate pairs of ten networks per domain ($k\in\{5,10\}$, five seeds). A pair that occurs in several networks is counted once per network.
 
 \begin{table}[t]
 \caption{Calibration and abstention on candidate correspondences. ECE: expected calibration error, 10 equal-width bins. Coverage: share of candidates decided without the verifier. Auto-acc.: accuracy of those decisions. Calibrator and bands fitted on TPC-DI only.}
@@ -40,12 +40,12 @@ An agent that acts on a correspondence needs a probability it can threshold, and
 \resizebox{\columnwidth}{!}{\input{tables/tab_calib}}
 \end{table}
 
-Calibration transfers well to ChEMBL (ECE 0.036, against 0.042 on dev) and roughly halves the Brier score on every domain. It transfers less well to OpenData, where ECE is 0.115 and the dev-chosen band reaches an automatic accuracy of 0.915 rather than the 0.95 target, while deferring 35\% of candidates. The miss is the domain shift that a dev-fitted calibrator cannot see, and it is the reason the verifier's error model must also be estimated rather than assumed (Section~\ref{sec:q3}). Accuracy here is measured per candidate and is not comparable with the link F1 of Table~\ref{tab:network}.
+Calibration roughly halves the Brier score on every domain, and it transfers well to ChEMBL (ECE 0.036, against 0.042 on the development domain). It transfers less well to OpenData. There, ECE is 0.115, and the band chosen on the development domain reaches an automatic accuracy of 0.915 instead of the 0.95 target, while deferring 35\% of the candidates. This shortfall reflects a domain shift that a calibrator fitted on the development domain cannot detect. For the same reason, the verifier's error model must also be estimated rather than assumed (Section~\ref{sec:q3}). Note that accuracy here is measured per candidate and is not comparable with the link F1 of Table~\ref{tab:network}.
 
 \subsection{Q2: using a noisy verifier (simulation)}
 \label{sec:q2}
-To study verdict handling and query policies under controlled noise, we first replace the LLM with simulated verifiers of error rate $p$, as in matching-network evaluations. The method always assumes $\hat\varepsilon=0.1$, whatever the true $p$.
-These are simulations, not LLM results. Table~\ref{tab:sim} reports $p=0.1$, with base scorer Eq.~\eqref{eq:score}, $k\in\{5,10\}$ and five seeds (ten networks per domain).
+To study verdict handling and query policies under controlled noise, we first replace the LLM with simulated verifiers of error rate $p$, as in earlier evaluations of matching networks. The method always assumes $\hat\varepsilon=0.1$, whatever the true $p$.
+These results come from simulation, not from LLMs. Table~\ref{tab:sim} reports $p=0.1$, with the base scorer of Eq.~\eqref{eq:score}, $k\in\{5,10\}$ and five seeds, giving ten networks per domain.
 
 \begin{table}[t]
 \caption{SIMULATED verifier, error rate $p=0.1$ (independent errors, or sticky where stated). Link F1 against the number of verifier calls $B$. Number of networks in parentheses.}
@@ -54,19 +54,19 @@ These are simulations, not LLM results. Table~\ref{tab:sim} reports $p=0.1$, wit
 \resizebox{\columnwidth}{!}{\input{tables/tab_sim_p10}}
 \end{table}
 
-Hard constraints from a noisy verifier reduce F1, and more so as the budget grows. At $p=0.1$, using verdicts as must-link and cannot-link constraints lowers F1 from 0.934 to 0.808 on TPC-DI, from 0.981 to 0.834 on ChEMBL, and from 0.897 to 0.856 on OpenData at $B=200$. Each wrong verdict is propagated and cannot be undone.
-With a perfect verifier ($p=0$), hard constraints do work: on TPC-DI F1 rises from 0.934 to 0.976 at $B=100$ (Table~S1 in the supplementary material). Treating noisy verdicts as correct, not network propagation itself, is what fails under noise.
+Hard constraints from a noisy verifier reduce F1, and more so as the budget grows. At $p=0.1$, using verdicts as must-link and cannot-link constraints lowers F1 from 0.934 to 0.808 on TPC-DI, from 0.981 to 0.834 on ChEMBL, and from 0.897 to 0.856 on OpenData at $B=200$. The reason is that each wrong verdict is propagated and cannot be undone.
+With a perfect verifier ($p=0$), hard constraints do work: on TPC-DI, F1 rises from 0.934 to 0.976 at $B=100$ (Table~S1 in the supplementary material). The failure under noise is therefore caused by treating noisy verdicts as correct, not by network propagation itself.
 
-Soft updates are robust. With the same verdicts, soft updates (Eq.~\ref{eq:soft}) improve F1 monotonically with budget on TPC-DI (0.934 to 0.980 at $B=200$) and ChEMBL (0.981 to 0.995), and on OpenData (0.897 to 0.916).
-At $B=100$, soft/network is better than hard/network on all three domains (paired Wilcoxon over 10 networks, $p=0.002$ in each domain).
+Soft updates, in contrast, are robust. With the same verdicts, soft updates (Eq.~\ref{eq:soft}) improve F1 monotonically as the budget grows. At $B=200$, F1 rises from 0.934 to 0.980 on TPC-DI, from 0.981 to 0.995 on ChEMBL and from 0.897 to 0.916 on OpenData.
+At $B=100$, soft/network is better than hard/network on all three domains (paired Wilcoxon test over 10 networks, $p=0.002$ in each domain).
 
-The network-guided policy is best on the development domain and comparable on the test domains. On TPC-DI at $B=100$, soft/network outperforms margin, random and top-score selection by 0.034 F1 in each case ($p\le0.047$). On ChEMBL the differences from margin and random are small and not significant at $B=100$. On OpenData soft/network is the only policy whose F1 rises clearly with budget, but its advantage over margin and random selection at $B=100$ is not significant ($p=0.20$ and $0.65$).
-Margin and top-score selection often do not change F1 at all: they spend the budget on pairs whose decisions are already right, which the verdicts confirm without changing any decision.
+The network-guided policy is the best policy on the development domain and comparable to the others on the test domains. On TPC-DI at $B=100$, soft/network outperforms margin, random and top-score selection by 0.034 F1 in each case ($p\le0.047$). On ChEMBL at $B=100$, its differences from margin and random selection are small and not significant. On OpenData, soft/network is the only policy whose F1 rises clearly with the budget, but its advantage over margin and random selection at $B=100$ is not significant ($p=0.20$ and $0.65$).
+Margin and top-score selection often leave F1 unchanged. They spend the budget on pairs whose decisions are already correct, so the verdicts confirm these decisions without changing any of them.
 
-Propagation is the step that turns verdicts into gains. Without propagation, each table pair is decided independently on the updated scores, and verdicts change F1 only slightly: it stays at 0.951 on TPC-DI and moves from 0.977 to 0.981 on ChEMBL at $B=200$ ($p=0.1$). One soft update rarely moves a score across the pairwise decision boundary. Within the network, the same update changes average linkages and therefore whole clusters.
+Propagation is what turns verdicts into gains. Without propagation, each table pair is decided independently on the updated scores, and the verdicts change F1 only slightly. At $B=200$ and $p=0.1$, F1 stays at 0.951 on TPC-DI and moves from 0.977 to 0.981 on ChEMBL. A single soft update rarely moves a score across the pairwise decision boundary. Within the network, however, the same update changes average linkages and can therefore change whole clusters.
 
-Correlated errors reduce the gain, and can remove it. With a sticky verifier, which repeats a wrong answer when re-asked, soft/network still improves on no verification on TPC-DI (0.968 at $B=200$, against 0.980 with independent errors) and ChEMBL (0.989). On OpenData the gain disappears: F1 is 0.900 at $B=200$ with $p=0.1$, against 0.897 without verification, and at $p=0.2$ the sticky verifier lowers it to 0.886.
-The check step helps when errors are independent and the verifier is noisier: at $p=0.2$ on TPC-DI, F1 at $B=200$ is 0.971 with it and 0.948 without (Table~S2 in the supplementary material).
+Correlated errors reduce the gain and can remove it. A sticky verifier repeats a wrong answer when it is asked again. With such a verifier, soft/network still improves on no verification on TPC-DI (0.968 at $B=200$, against 0.980 with independent errors) and on ChEMBL (0.989). On OpenData, the gain disappears. At $B=200$ and $p=0.1$, F1 is 0.900, against 0.897 without verification, and at $p=0.2$ the sticky verifier lowers it to 0.886.
+The check step helps when errors are independent and the verifier is noisier. At $p=0.2$ on TPC-DI, F1 at $B=200$ is 0.971 with the check step and 0.948 without it (Table~S2 in the supplementary material).
 
 \subsection{Q3: real open-weight LLMs as verifier}
 \label{sec:q3}

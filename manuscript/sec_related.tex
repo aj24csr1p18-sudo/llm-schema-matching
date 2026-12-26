@@ -1,23 +1,23 @@
 \section{Related Work}
 \label{sec:related}
 
-Surveys of schema matching classify matchers by the evidence they use: element names, instance values, structure, and combinations of these~\cite{rahm2001,bernstein2011}.
-Classic systems include Cupid~\cite{cupid}, COMA~\cite{coma}, Similarity Flooding~\cite{simflood} and distribution-based matching~\cite{distribution}. Valentine~\cite{valentine} re-implements them and provides a benchmark built from real tables with controlled noise, which we use.
-Pre-trained language models were applied to matching by Zhang et al.~\cite{zhang2023}, and Magneto~\cite{magneto} combines a small language model for candidate retrieval with an LLM reranker; it also introduced the GDC harmonization benchmark that we use.
-Interactive harmonization with LLM agents is discussed by Harmonia~\cite{harmonia}.
-All of these decide one source--target pair at a time. Our work is complementary: any of them can supply the pairwise scores that our network inference consumes, and we use several of them as base scorers.
+Surveys of schema matching classify matchers by the evidence they use: element names, instance values, structure, or combinations of these~\cite{rahm2001,bernstein2011}.
+Classic systems include Cupid~\cite{cupid}, COMA~\cite{coma}, Similarity Flooding~\cite{simflood} and distribution-based matching~\cite{distribution}. Valentine~\cite{valentine} re-implements these systems and provides a benchmark of real tables with controlled noise, which we use.
+Zhang et al.\ applied pre-trained language models to matching~\cite{zhang2023}. Magneto~\cite{magneto} combines a small language model, which retrieves candidates, with an LLM reranker, and it introduced the GDC harmonization benchmark that we also use.
+Harmonia~\cite{harmonia} discusses interactive harmonization with LLM agents.
+All of these systems decide one source--target pair at a time. Our work is complementary to them. Any of them can supply the pairwise scores that our network inference uses, and we use several of them as base scorers.
 
-Nguyen et al.\ defined schema matching networks with network-level integrity constraints (one-to-one, cycle consistency) and studied how to minimise the effort of a human expert who reconciles them, by deciding which correspondences to ask about and propagating each answer through the constraints~\cite{nguyen2013,nguyen2014}.
-Zhang et al.\ reduced matching uncertainty with crowdsourcing, where workers have known accuracy rates~\cite{zhang2020crowd}.
-A later version made the integrity constraints themselves probabilistic, preferred rather than strictly required~\cite{nguyen2019}. We keep the network view but replace the human validator with an LLM that is cheap per call, wrong at a substantial and pair-dependent rate, and correlated across repeated questions. Our soft updates make the \emph{verdicts} probabilistic, weighted by error rates measured on-policy. We show that applying such verdicts as hard constraints degrades results.
+Nguyen et al.\ defined schema matching networks with network-level integrity constraints, namely one-to-one matching and cycle consistency~\cite{nguyen2013,nguyen2014}. They studied how to minimise the effort of a human expert who reconciles such a network, by choosing which correspondences to ask about and propagating each answer through the constraints.
+Zhang et al.\ reduced matching uncertainty by crowdsourcing, with workers whose accuracy rates are known~\cite{zhang2020crowd}.
+A later version of the network work made the integrity constraints probabilistic, so that they are preferred rather than strictly required~\cite{nguyen2019}. We keep the network view, but we replace the human validator with an LLM. Compared with a human, an LLM is inexpensive per call, but it is wrong at a substantial, pair-dependent rate, and its errors repeat when the same question is asked again. Our soft updates make the \emph{verdicts} probabilistic, weighted by error rates measured on the pairs the policy selects. We also show that applying such verdicts as hard constraints degrades the results.
 
-For data integration more broadly, foundation models have been shown to perform entity matching, error detection and imputation by prompting~\cite{narayan,llmem}, and tuned local models target the same tasks~\cite{jellyfish}.
-Cost-aware use of LLMs in entity resolution, such as batching demonstrations and questions, is studied in~\cite{batcher}.
-Semantic-operator systems such as LOTUS~\cite{lotus} and DocETL~\cite{docetl} optimise pipelines of LLM calls with accuracy targets.
+In data integration more broadly, prompted foundation models have been shown to perform entity matching, error detection and imputation~\cite{narayan,llmem}, and tuned local models address the same tasks~\cite{jellyfish}.
+Fan et al.~\cite{batcher} study cost-effective in-context learning for entity resolution, for example by batching demonstrations and questions.
+Semantic-operator systems such as LOTUS~\cite{lotus} and DocETL~\cite{docetl} optimise pipelines of LLM calls under accuracy targets.
 Surveys of data agents describe planning, tool use and self-reflection in data-management tasks~\cite{dataagents,llmdisrupt}.
-Our agent is narrow by design: the planning decision is which candidate to verify next under a budget, and the reflection step is triggered by constraint violations rather than by the LLM's own judgement.
+Our agent is deliberately narrow. Its planning decision is which candidate to verify next under a budget, and its reflection step is triggered by constraint violations rather than by the LLM's own judgement.
 
-On explanations, faithfulness asks whether an explanation reflects the reasoning behind a prediction~\cite{jacovi}; for entity resolution, LLM self-explanations were found to be unreliable~\cite{llmselfexpl}, and model-agnostic explainers exist for matching models~\cite{certa,lemon}.
-Modern neural networks are often mis-calibrated, and simple post-hoc scaling corrects much of this~\cite{guo2017}. We use logistic scaling of base scores, fitted on the development domain only, so that LLM verdicts can be combined with scores on a common probability scale.
+Regarding explanations, faithfulness asks whether an explanation reflects the reasoning behind a prediction~\cite{jacovi}. For entity resolution, LLM self-explanations were found to be unreliable~\cite{llmselfexpl}, and model-agnostic explainers exist for matching models~\cite{certa,lemon}.
+Modern neural networks are often miscalibrated, and simple post-hoc scaling corrects much of this~\cite{guo2017}. We apply logistic scaling to the base scores, fitted on the development domain only, so that LLM verdicts and scores can be combined on a common probability scale.
 
-Join and union discovery in data lakes~\cite{josie,lshensemble,tus,starmie,santos,deepjoin} finds candidate tables to integrate. It is upstream of our problem: we assume the set of sources is given and find their column correspondences.
+Join and union discovery in data lakes~\cite{josie,lshensemble,tus,starmie,santos,deepjoin} finds candidate tables to integrate. This step comes before our problem: we assume that the set of sources is given, and we find the correspondences between their columns.
