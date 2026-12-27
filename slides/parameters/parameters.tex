@@ -1,0 +1,222 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{default}
+\usecolortheme{seahorse}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\usepackage{booktabs,array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{amsmath}
+\input{params}
+
+\title{Where the numbers come from}
+\subtitle{$\tau=\ptau$, \ $c=\pc$, \ $\hat f_P=\pfp$, \ $\hat f_N=\pfn$ and the other settings, explained}
+\author{Jaya Prakash Arjarapu \and Radha Krishna Pisipati}
+\institute{Department of Computer Science and Engineering\\National Institute of Technology Warangal}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{The four numbers at a glance}
+\small
+\begin{tabular}{@{}l p{0.27\linewidth} p{0.29\linewidth} p{0.24\linewidth}@{}}
+\toprule
+Value & What it is & What it controls & How it was set\\
+\midrule
+$\tau=\ptau$ & clustering threshold on the score $s$ & which column pairs may be linked at all & grid search, best mean F1 on TPC-DI\\[3pt]
+$c=\pc$ & slope of the calibrator (called $\alpha$ in the paper) & how a score maps to a probability, and how far one verdict moves a score & logistic regression on TPC-DI candidate pairs\\[3pt]
+$\hat f_P=\pfp$ & how often the LLM says MATCH to a non-match & how much a MATCH verdict is trusted & counted on TPC-DI, on the pairs the policy asks\\[3pt]
+$\hat f_N=\pfn$ & how often the LLM says NO-MATCH to a true match & how much a NO-MATCH verdict is trusted & same count\\
+\bottomrule
+\end{tabular}
+\bigskip
+\begin{itemize}\small
+\item All four come from the \textbf{development domain} (TPC-DI) only, and are then frozen. Nothing is tuned on the test domains.
+\item Every number in these slides is recomputed from the stored result files by \texttt{scripts/explain\_parameters.py}.
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Threshold $\tau$: what it does}
+\begin{itemize}
+\item Every column pair has a score $s\in[0,1]$ (name similarity, value overlap, type).
+\item Clustering visits the pairs from the highest score down and \textbf{stops at $\tau$}. A pair below $\tau$ can never be linked.
+\item A merge also needs: at most one column per table in a cluster, and \emph{average} score between the two clusters $\ge\tau$.
+\end{itemize}
+\bigskip
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{$\tau$ too low}\par\small extra wrong links could form (in practice the one-to-one rule and average linkage block most of them).
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{$\tau$ too high}\par\small correct links with modest scores are lost (renamed columns such as \texttt{city}/\texttt{location}).
+\end{column}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Threshold $\tau$: how $\ptau$ was chosen}
+\begin{columns}[c]
+\begin{column}{0.55\textwidth}
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=5.4cm, xlabel={$\tau$}, ylabel={mean F1 on TPC-DI}, xmin=0, xmax=0.7, ymin=0.80, ymax=0.96,
+  grid=major, grid style={gray!20}, tick label style={font=\scriptsize}, label style={font=\small}]
+\addplot[thick, blue] table[x=tau, y=f1] {tau_curve.dat};
+\addplot[only marks, mark=*, red] coordinates {(\ptau,\ptaubest)};
+\fill[green!40, opacity=0.3] (axis cs:\ptieslo,0.80) rectangle (axis cs:\ptieshi,0.96);
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.43\textwidth}\small
+\begin{itemize}
+\item Grid: $\tau=\pgridlo$ to $\pgridhi$ in steps of 0.02 (\pgridn\ values).
+\item Each value scored on \ptaunets\ TPC-DI networks; pick the best mean F1.
+\item \textbf{Honest note:} F1 is flat at \ptaubest\ for every $\tau$ from \ptieslo\ to \ptieshi\ (green band, \pnties\ tied values). $\ptau$ is the one the tie-break returned; any value in the band gives the same development result.
+\item Why flat: in that range no extra merge happens; the network predicts the same \pnpredplateau\ links. Above 0.44, links are lost (F1 \pfhalf\ at 0.5, \pfsix\ at 0.6).
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Threshold $\tau$ in the small example}
+\begin{itemize}
+\item In the walk-through deck, scores in \textbf{bold} are those $\ge\tau=\ptau$; grey ones can never become links.
+\item Example: \texttt{S1.phone} vs.\ \texttt{S2.amount\_due}: $s=0.209$, just above $\tau$, so this \emph{wrong} pair could be linked. Both columns are numeric, and the name-plus-values embedding gives them 0.262.
+\item This is exactly the kind of pair the agent spends its LLM budget on: close to $\tau$, where the score alone cannot decide.
+\item The agent also asks about pairs just below $\tau$ (0.150--0.178), because closeness to $\tau$ counts from both sides.
+\end{itemize}
+\bigskip
+\small Same rule on the pairwise baseline: its own grid search gave $\tau=\ptaupw$ (its F1, \ppwbest, is also flat over a wide range).
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Calibrator slope $c$: what it is}
+\begin{itemize}
+\item A score $s$ is not a probability. The calibrator turns it into one:
+\[ P(\text{match}) = \sigma\big(c\cdot\mathrm{logit}(s) + b\big),\qquad c=\pc,\ \ b=\pb \]
+\item Fitted by logistic regression on the 23{,}070 candidate pairs of ten TPC-DI networks (true/false label known there).
+\end{itemize}
+\medskip
+\centering\small
+\input{calib_table}
+\medskip
+\begin{itemize}\small
+\item $P=0.5$ is reached at $s=\pshalf$. Below about 0.5 the scores are mostly non-matches.
+\item $c>1$ means the probability rises steeply: a small change of score near 0.6--0.8 changes the probability a lot.
+\item $\tau$ and $P$ are on different scales: $\tau=\ptau$ is a score, not a probability ($P\approx0.001$ there). Clustering works on scores and average linkage, so a low score threshold is safe.
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Calibrator slope $c$: why it matters for verification}
+\begin{itemize}
+\item A verdict is evidence about the \emph{probability} $P$. Bayes' rule adds a fixed amount $\lambda$ to $\mathrm{logit}(P)$.
+\item Since $\mathrm{logit}(P)=c\cdot\mathrm{logit}(s)+b$, the same verdict moves the \emph{score} by
+\[ \mathrm{logit}(s') = \mathrm{logit}(s) + \lambda / c . \]
+\item So $c$ converts ``verdict strength'' from probability units into score units. With $c=\pc$, the score moves about one third as far as the probability does in logit units.
+\item $c$ is measured, not tuned: it is whatever logistic regression fits on development data.
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{LLM error rates $\hat f_P$ and $\hat f_N$: how they were measured}
+\begin{itemize}
+\item Verifier: Qwen2.5-14B with the strict prompt. Policy: the network policy.
+\item Run on \pdevnets\ TPC-DI networks ($k=\pdevk$ tables), budget \pdevbudget\ calls each; compare every verdict with the true label.
+\end{itemize}
+\medskip
+\centering
+\begin{tabular}{lrrr}
+\toprule
+ & asked & LLM wrong & raw rate\\
+\midrule
+non-matches & \pneg & \pfpc\ said MATCH & \pfpraw\\
+true matches & \ppos & \pfnc\ said NO-MATCH & \pfnraw\\
+\bottomrule
+\end{tabular}
+\medskip
+\begin{itemize}\small
+\item \textbf{Add-one smoothing}: $\hat f_P=(\pfpc+1)/(\pneg+2)=\pfp$ and $\hat f_N=(\pfnc+1)/(\ppos+2)=\pfn$.
+\item Why smoothing: a raw rate of 0 would make a NO-MATCH verdict infinitely strong (one answer could never be outweighed).
+\item Why on the policy's own pairs: the policy asks about hard pairs. On a random sample the 7B model's false-positive rate looked like 0.06; on the pairs the policy asked it was 0.78.
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{From error rates to verdict strength}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\textbf{MATCH verdict}
+\[ \lambda_+ = \log\frac{1-\hat f_N}{\hat f_P} = \log\frac{1-\pfn}{\pfp} = +\plp \]
+score shift $\lambda_+/c = +\plpc$
+\end{column}
+\begin{column}{0.5\textwidth}
+\textbf{NO-MATCH verdict}
+\[ \lambda_- = \log\frac{\hat f_N}{1-\hat f_P} = \log\frac{\pfn}{1-\pfp} = \plm \]
+score shift $\lambda_-/c = \plmc$
+\end{column}
+\end{columns}
+\bigskip
+\begin{itemize}
+\item A NO-MATCH counts about \pratio\ times as much as a MATCH.
+\item Reason: this LLM almost never rejects a true match ($\hat f_N=\pfn$), but it accepts 14\% of non-matches ($\hat f_P=\pfp$). So ``no'' is very reliable and ``yes'' is only moderately reliable.
+\item A worse verifier (larger error rates) gives smaller $|\lambda|$ automatically: it moves scores less.
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{The update table of the example, recomputed}
+\centering\scriptsize
+\input{trace_recomputed}
+\bigskip
+\begin{itemize}\small
+\item Each row: $\mathrm{logit}(s)$, plus the NO-MATCH shift $\plmc$, mapped back with $\sigma$. These match the values the real run stored.
+\item Example, call 5: $s=0.209$ is above $\tau=\ptau$ (a wrong link). After NO-MATCH, $s'=0.071<\tau$, so the wrong link disappears when the network is re-clustered.
+\item Had the LLM said MATCH instead, the same pair would have moved up: $0.209\to0.328$.
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Other fixed settings}
+\scriptsize
+\begin{tabular}{@{}l p{0.3\linewidth} p{0.38\linewidth}@{}}
+\toprule
+Setting & Value & Note\\
+\midrule
+rows sampled per column & 1{,}000 (fixed seed) & profile is built from these\\
+frequent values kept & 10 & shown to the LLM\\
+``numeric'' column & $>$90\% of values parse as numbers & \\
+score weights & $0.8\cdot$names $+\ 0.2\cdot$overlap, $\times(0.5+0.5\cdot$type$)$ & set by hand before any test domain was seen; not tuned\\
+candidates per column & top-3 partners, score $\ge0.05$ & the pairs the agent may ask about\\
+batch size & 10 verdicts, then re-cluster & 1 in the small example\\
+budgets & 25, 50, 100 calls (LLM test runs) & 6 in the small example\\
+abstention band & $P\in[\pbandlo,\pbandhi]$ deferred & widest band with 95\% automatic accuracy on TPC-DI; covers \pbandcov\ of candidates. Same as scores \pbandslo--\pbandshi.\\
+simulated verifier & $\hat\varepsilon=0.1$ assumed & whatever the true error rate $p$\\
+\bottomrule
+\end{tabular}
+\medskip
+\begin{itemize}\scriptsize
+\item Note: the band's lower end 0.18 is a probability; it is equal to $\tau$ only by coincidence.
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Summary}
+\begin{itemize}
+\item $\tau=\ptau$: score threshold for linking; best development F1, on a flat plateau from \ptieslo\ to \ptieshi.
+\item $c=\pc$: converts scores to probabilities, and probability-strength of a verdict into a score shift.
+\item $\hat f_P=\pfp$, $\hat f_N=\pfn$: how often the 14B LLM is wrong in each direction, counted on the pairs the agent actually asks about, with add-one smoothing.
+\item Together they fix how far each answer moves a score: MATCH $+\plpc$, NO-MATCH $\plmc$ (in logit-score units).
+\item All measured on the development domain only, then frozen for the test domains.
+\end{itemize}
+\end{frame}
+
+\end{document}
