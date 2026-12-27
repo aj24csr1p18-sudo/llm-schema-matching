@@ -2,7 +2,7 @@
 \label{sec:setup}
 
 \subsection{Benchmarks}
-Our main benchmark is built from Valentine~\cite{valentine}, which provides source--target table pairs derived from three real data sets (TPC-DI, OpenData and ChEMBL). The pairs differ in how the schema is perturbed (column names kept or made noisy) and how the instances are perturbed (values kept or made noisy), and each pair comes with its gold column mapping. We use the release on Zenodo (record 5084605, CC BY 4.0).
+Our main benchmark is built from Valentine~\cite{valentine}, which provides source--target table pairs derived from three real data sets: TPC-DI, the data integration benchmark of the Transaction Processing Performance Council, which models the source files of a brokerage firm; OpenData; and ChEMBL, a database of bioactive molecules. The pairs differ in how the schema is perturbed (column names kept or made noisy) and how the instances are perturbed (values kept or made noisy), and each pair comes with its gold column mapping. We use the release on Zenodo (record 5084605, CC BY 4.0).
 To turn these pairs into a multi-source setting, we take for each domain the 36 tables of the \emph{Unionable} scenario. Since every column records the original column it was derived from, gold links are available between all tables, and we drop the few columns that have no gold mapping.
 We call the result Valentine-MS. A network is a random sample of $k$ tables from one domain, and seeds 0--4 give five networks for each $k\in\{3,5,10\}$. The gold links are all pairs of columns that stem from the same attribute; a network of 5 ChEMBL tables, for example, has 230 gold links, and one of 5 OpenData tables has 510.
 Table~\ref{tab:data} summarises the three pools.
@@ -29,7 +29,7 @@ GDC target & 1 & 736 & -- & 736\\
 \end{table}
 
 \subsection{Protocol}
-We use TPC-DI as the development domain and OpenData and ChEMBL as test domains. Everything that has to be tuned is chosen on TPC-DI networks and then kept fixed: the clustering threshold $\tau$ (searched separately for each base scorer and for each decision rule, network or pairwise), the calibrator, and the verifier's error estimate $\hat\varepsilon$. Nothing is tuned on the test domains. Results on TPC-DI are still shown, but marked as development results.
+We use TPC-DI as the development domain and OpenData and ChEMBL as test domains. Everything that has to be tuned is chosen on TPC-DI networks and then kept fixed: the clustering threshold $\tau$ (searched separately for each base scorer and for each decision rule, network or pairwise), the calibrator, and the verifier's error estimate $\hat\varepsilon$. Nothing is tuned on the test domains. With our evidence score, the development F1 of network inference is the same (0.935) for every $\tau$ from 0.02 to 0.44, and the grid search returned $\tau=0.18$ from this range. Results on TPC-DI are still shown, but marked as development results.
 On GDC there is no separate development domain, so $\tau$ and $\beta$ are chosen by leave-one-study-out: each study is scored with the values that work best on the other nine.
 
 We took care to give the baselines the same treatment as our method. The pairwise baseline and the network method use identical scores, the same threshold grid (0.02 to 1.0) and the same tuning domain. Likewise, all verification policies see the same candidates, budgets, batch size, verifier, prompts, decoding settings and seeds.

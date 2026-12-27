@@ -72,6 +72,16 @@ How should an agent use a \emph{limited budget} of calls to a \emph{fallible} LL
 \end{frame}
 
 % ------------------------------------------------------------------
+\begin{frame}{Three contributions}
+\small
+\begin{enumerate}
+\item \textbf{Soft, calibrated use of LLM verdicts inside constrained network inference.} One no-merge column graph; constrained clustering enforces one-to-one matching and transitivity. Each LLM answer shifts one edge score by a Bayes likelihood ratio from measured error rates. In simulation (10\% error), hard constraints drop F1 from 0.934 to 0.808; soft updates raise it to 0.980.
+\item \textbf{On-policy error estimation and verifier selection.} The 7B model's false-positive rate is 0.06 on random pairs but 0.78 on the pairs the policy asks. Error rates, model and prompt are chosen on the policy's own development pairs; a stricter prompt cut the 14B model's rate from 0.80 to 0.17.
+\item \textbf{A budgeted, auditable agent, evaluated with real LLMs.} Calls go where the network is uncertain and the impact is large; every match has a probability and a replayable record. With Claude Sonnet 5.6, OpenData F1 0.897 $\to$ 0.917 (not significant after correction); on GDC, 10\% of the calls match reranking every column; no gain on ChEMBL, reported openly.
+\end{enumerate}
+\end{frame}
+
+% ------------------------------------------------------------------
 \begin{frame}{Our approach in one picture}
 \centering
 \resizebox{\linewidth}{!}{%
