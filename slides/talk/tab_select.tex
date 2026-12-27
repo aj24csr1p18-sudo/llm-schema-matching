@@ -1,0 +1,16 @@
+\begin{tabular}{llrrrr}
+\toprule
+Model & Prompt & FP/neg & FN/pos & No answer & Accuracy\\
+\midrule
+Qwen2.5-7B (Q4) & original & 69/89 & 0/61 & 0 & 0.540\\
+Qwen2.5-7B (Q4) & strict & 0/89 & 43/61 & 0 & 0.713\\
+Qwen2.5-14B (Q4) & original & 71/89 & 0/61 & 1 & 0.520\\
+Qwen2.5-14B (Q4) & strict & 15/89 & 0/61 & 1 & 0.893\\
+Qwen3.5-9B (Q8) & strict & 3/89 & 27/61 & 0 & 0.800\\
+Qwen3.6-35B-A3B (IQ3) & original & 70/89 & 2/61 & 0 & 0.520\\
+Qwen3.6-35B-A3B (IQ3) & strict & 21/89 & 24/61 & 0 & 0.700\\
+Gemma-4-26B-A4B (IQ4) & original & 62/89 & 0/61 & 0 & 0.587\\
+Gemma-4-26B-A4B (IQ4) & strict & 33/89 & 4/61 & 0 & 0.753\\
+Claude Sonnet 5.6 (API) & strict & 7/89 & 0/61 & 0 & 0.953\\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,343 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{default}
+\usecolortheme{seahorse}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\usepackage{booktabs,array,multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{amsmath}
+
+\title{Consistency-Guided Multi-Source Schema Matching\\with Noisy LLM Verifiers}
+\author{Jaya Prakash Arjarapu \and Radha Krishna Pisipati}
+\institute{Department of Computer Science and Engineering\\National Institute of Technology Warangal}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Outline}
+\begin{enumerate}
+\item The problem: matching columns across many sources
+\item Why pairwise matching and ``trust the LLM'' both fail
+\item Our agent: network inference, soft verification, budgeted querying
+\item Experimental setup
+\item Results: Q1 network inference, Q2 simulation, Q3 real LLMs, Q4 GDC
+\item What the results do and do not support
+\end{enumerate}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{The problem}
+\begin{itemize}
+\item \textbf{Schema matching:} decide which columns of different tables record the same real-world attribute (\texttt{city} = \texttt{town} = \texttt{location}).
+\item With \textbf{many} sources, every pair of tables must be matched, and the answers must agree with each other.
+\item LLMs can check a candidate match, but each call costs time or money, and the answer is sometimes wrong.
+\end{itemize}
+\bigskip
+\begin{block}{Our question}
+How should an agent use a \emph{limited budget} of calls to a \emph{fallible} LLM so that the final matching across all sources is consistent and as accurate as possible?
+\end{block}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Two weaknesses of current systems}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{1. Decisions are pairwise}
+\begin{itemize}\small
+\item Each table pair is matched separately.
+\item Nothing forces agreement: $a{=}b$ and $b{=}c$ but $a{\neq}c$; or two columns of one table matched to one column of another.
+\item Someone must fix this downstream, usually by hand.
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{2. LLM answers are trusted}
+\begin{itemize}\small
+\item Either every candidate is sent to the LLM, or a fixed top-$k$.
+\item Its verdicts are applied as final decisions.
+\item But LLM errors are frequent on hard pairs, repeat when asked again, and its explanations need not be faithful.
+\end{itemize}
+\end{column}
+\end{columns}
+\bigskip
+\small Earlier work on \emph{schema matching networks} (Nguyen et al.) enforced consistency with a \emph{human} expert. We replace the human with an LLM, and show that treating it like a reliable expert is harmful.
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Our approach in one picture}
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[every node/.style={font=\footnotesize},
+  box/.style={draw, rounded corners, align=center, minimum height=15mm, text width=33mm, fill=gray!8},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+\def\dx{43mm}\def\dy{22mm}
+\node[box] (src)   at (0,0)       {Sources $T_1,\dots,T_n$\\(columns, values)};
+\node[box] (score) at (\dx,0)     {Base scorer $s(x,y)$\\(evidence channels)};
+\node[box] (infer) at (2*\dx,0)   {\textsc{Infer}: constrained\\clustering (C1, C2)};
+\node[box] (out)   at (3*\dx,0)   {Output: clusters,\\links, probabilities};
+\node[box, fill=white, dashed] (cal) at (0,-\dy) {Development domain:\\$\tau$, calibrator, $\hat\varepsilon$};
+\node[box] (ver)   at (\dx,-\dy)   {Verify: LLM reads\\evidence card};
+\node[box] (plan)  at (2*\dx,-\dy) {Plan: priority $\pi$\\uncertainty, disagreement\\and impact};
+\node[box] (check) at (3*\dx,-\dy) {Check: verdict\\contradicted? re-ask};
+\draw[arr] (src) -- (score); \draw[arr] (score) -- (infer); \draw[arr] (infer) -- (out);
+\draw[arr] (infer) -- (plan); \draw[arr] (plan) -- (ver);
+\draw[arr] (ver) -- node[left, align=right, font=\scriptsize]{soft\\update} (score);
+\draw[arr] (out) -- (check); \draw[arr] (check) -- (plan); \draw[arr, dashed] (cal) -- (ver);
+\end{tikzpicture}}
+\bigskip
+\begin{itemize}\small
+\item Training-free. Works with any base scorer (our evidence score, COMA, Similarity Flooding, \dots).
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Idea 1: network inference}
+\begin{itemize}
+\item All columns of all sources form \textbf{one graph}; each column stays its own node (no-merge), so every decision is traceable to two concrete columns.
+\item Edge weight = pairwise score $s(x,y)$ from four evidence channels: name embedding, name+values embedding, value overlap, type agreement.
+\item \textbf{Constrained clustering:} visit edges from strongest to weakest and merge two clusters only if
+\begin{itemize}
+\item (C1) they share no table, so each cluster has at most one column per table, and
+\item their \emph{average} score is at least $\tau$.
+\end{itemize}
+\item Every pair inside a cluster is a predicted link, so (C2) transitivity holds by construction.
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Idea 2: soft, calibrated verification}
+\begin{itemize}
+\item \textbf{Hard} use of a verdict: MATCH = must-link, NO-MATCH = cannot-link. One wrong MATCH merges two clusters and creates many wrong links; one wrong NO-MATCH splits a correct cluster forever.
+\item \textbf{Soft} use (ours): a verdict is \emph{evidence}. It shifts one edge score in logit space by Bayes' rule:
+\[ \mathrm{logit}(s') = \mathrm{logit}(s) + \lambda_\pm / c,\qquad
+\lambda_+=\log\tfrac{1-\hat f_N}{\hat f_P},\ \ \lambda_-=\log\tfrac{\hat f_N}{1-\hat f_P} \]
+\item $\hat f_P,\hat f_N$: the LLM's false-positive and false-negative rates, measured on the development domain. $c$: slope of a calibrator fitted there.
+\item Properties: no verdicts $\Rightarrow$ exactly the no-LLM result; one verdict has bounded influence; a less reliable LLM automatically moves scores less.
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Idea 3: budgeted querying and self-checking}
+\begin{itemize}
+\item \textbf{Plan:} rank unverified candidates by
+\[ \pi = (\text{closeness to } \tau + \text{pairwise/network disagreement}) \times \text{size of the clusters involved} \]
+\item \textbf{Verify:} the LLM sees an \emph{evidence card} (names, frequent values, types, statistics, overlap) and returns verdict, confidence, cited evidence and a reason.
+\item \textbf{Propagate:} update the edge softly and re-cluster the whole network.
+\item \textbf{Check:} if the new network contradicts a verdict, ask once more with that context.
+\item \textbf{On-policy error rates:} the policy asks about hard pairs, so error rates are measured on the pairs \emph{the policy itself selects}, not on random pairs.
+\item Every call and decision is logged, so each run can be replayed exactly.
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Experimental setup}
+\small
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\textbf{Benchmarks}
+\begin{itemize}
+\item \textbf{Valentine-MS:} 36 Unionable tables per domain from Valentine. TPC-DI = development; OpenData and ChEMBL = test. Networks of 3, 5 or 10 tables, five seeds.
+\item \textbf{GDC:} 10 cancer studies mapped to the 736-attribute GDC dictionary (from Magneto); 167 labelled columns.
+\end{itemize}
+\textbf{Protocol}
+\begin{itemize}
+\item All settings tuned on TPC-DI only, then frozen.
+\item Baselines get the same scores, grid and tuning domain.
+\item Paired Wilcoxon signed-rank tests over networks.
+\end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+\textbf{Verifiers}
+\begin{itemize}
+\item Simulated, error rate $p\in\{0,0.1,0.2\}$, independent or sticky.
+\item Open-weight LLMs on 4 CPU cores: Qwen2.5-3B/7B/14B; for selection also Qwen3.5-9B, Qwen3.6-35B-A3B, Gemma-4-26B-A4B.
+\item Commercial: Claude Sonnet 5.6 (API, low effort, \$18 cap).
+\item Model and prompt chosen on development data only.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Q1: network inference versus pairwise decisions}
+\centering\scriptsize
+\resizebox{0.95\linewidth}{!}{\input{tab_network}}
+\medskip
+\begin{itemize}\small
+\item Network inference removes \textbf{all} transitivity violations (pairwise: up to 10.2\% of link paths with our score, 10.8--17.8\% with COMA).
+\item F1 depends on scorer and domain: our score is significantly better on both test domains, but \emph{worse} on the development domain. COMA improves on all three.
+\item An instance-overlap matcher (Jaccard--Levenshtein) is perfect on two domains: Valentine-MS is mainly a test of consistency under name noise.
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Q2: hard versus soft verdicts (simulation, $p=0.1$)}
+\begin{columns}[c]
+\begin{column}{0.6\textwidth}
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=5.6cm, xlabel={budget $B$ (verifier calls)}, ylabel={link F1},
+  xtick={0,20,50,100,200}, ymin=0.79, ymax=1.0, height=5.0cm, grid=major, grid style={gray!20},
+  legend style={font=\tiny, at={(0.5,1.03)}, anchor=south, legend columns=3}, tick label style={font=\scriptsize}, label style={font=\small}]
+\addplot[thick, blue, mark=*] coordinates {(0,0.934)(20,0.952)(50,0.960)(100,0.968)(200,0.980)};
+\addplot[thick, blue, dashed, mark=o] coordinates {(0,0.934)(20,0.943)(50,0.911)(100,0.880)(200,0.808)};
+\addplot[thick, red, mark=*] coordinates {(0,0.981)(20,0.992)(50,0.995)(100,0.996)(200,0.995)};
+\addplot[thick, red, dashed, mark=o] coordinates {(0,0.981)(20,0.972)(50,0.941)(100,0.916)(200,0.834)};
+\addplot[thick, green!50!black, mark=*] coordinates {(0,0.897)(20,0.898)(50,0.904)(100,0.905)(200,0.916)};
+\addplot[thick, green!50!black, dashed, mark=o] coordinates {(0,0.897)(20,0.891)(50,0.879)(100,0.862)(200,0.856)};
+\legend{TPC-DI soft, TPC-DI hard, ChEMBL soft, ChEMBL hard, OpenData soft, OpenData hard}
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.38\textwidth}\small
+\begin{itemize}
+\item \textbf{Hard} constraints fall below no verification, and get worse with budget.
+\item \textbf{Soft} updates improve steadily on all three domains.
+\item With a \emph{perfect} verifier, hard constraints do work: the problem is trusting noisy verdicts.
+\item Without propagation, verdicts change F1 only slightly; sticky errors remove the gain on OpenData.
+\end{itemize}
+\end{column}
+\end{columns}
+\scriptsize Simulated verifiers, not LLM results. Ten networks per domain.
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Q3: the LLM is much worse on the pairs the policy asks}
+\centering\small
+\input{tab_llm_dev}
+\medskip
+\begin{itemize}\small
+\item On random pairs the 7B model looks good (false-positive rate 0.06); on the pairs the network policy asks it is 0.78.
+\item The policy seeks ambiguous pairs (e.g.\ a count of cars vs.\ a count of credit cards), exactly where small LLMs say MATCH.
+\item Both models almost never reject a true match: NO-MATCH is strong evidence, MATCH is weak.
+\item Hence error rates are estimated \textbf{on-policy}.
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Q3: choosing the verifier on development data}
+\begin{columns}[c]
+\begin{column}{0.55\textwidth}
+\centering\scriptsize
+\resizebox{\linewidth}{!}{\input{tab_select}}\\[3pt]
+150 fixed policy-selected TPC-DI pairs (89 non-matches, 61 matches).
+\end{column}
+\begin{column}{0.43\textwidth}\small
+\begin{itemize}
+\item The \textbf{prompt} matters more than model size. A strict prompt (expand names; overlap alone is not enough) changes the errors far more than going from 7B to 14B.
+\item Best open-weight: Qwen2.5-14B, strict.
+\item Newer open-weight models were not better here.
+\item Best overall: Claude Sonnet 5.6 (accuracy 0.953), selected by a rule fixed in advance.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Q3: real LLMs on the test domains}
+\begin{columns}[c]
+\begin{column}{0.56\textwidth}
+\begin{tikzpicture}
+\begin{axis}[ybar, width=\linewidth, height=5.4cm, bar width=5pt, ymin=0.88, ymax=1.0,
+  symbolic x coords={ChEMBL,OpenData}, xtick=data, ylabel={F1 at $B=100$},
+  legend style={font=\tiny, at={(0.5,1.02)}, anchor=south, legend columns=3}, tick label style={font=\scriptsize}, label style={font=\small},
+  enlarge x limits=0.5]
+\addplot coordinates {(ChEMBL,0.981)(OpenData,0.897)};
+\addplot coordinates {(ChEMBL,0.978)(OpenData,0.906)};
+\addplot coordinates {(ChEMBL,0.967)(OpenData,0.896)};
+\addplot coordinates {(ChEMBL,0.979)(OpenData,0.909)};
+\addplot coordinates {(ChEMBL,0.965)(OpenData,0.917)};
+\legend{no LLM, 14B soft, 14B hard, Claude soft, Claude hard}
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.42\textwidth}\small
+\begin{itemize}
+\item \textbf{14B:} soft is significantly better than hard over 20 test networks at every budget; gain over no-LLM small, not significant.
+\item \textbf{Claude:} OpenData 0.897 $\to$ 0.917 with hard constraints ($p=0.039$ uncorrected; not significant after Holm).
+\item \textbf{ChEMBL:} neither LLM helps. Both reject about 79\% of true matches with abbreviated names (\texttt{ASCA}, \texttt{ss\_ctgr}); soft updates absorb this, hard ones do not.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Q3: when to use soft or hard}
+\begin{itemize}
+\item \textbf{OpenData:} Claude's test errors were far below the development estimate (FPR 0.02, FNR 0.004). Soft updates discount good verdicts, so hard constraints were slightly ahead.
+\item \textbf{ChEMBL:} the development error rates did not transfer. Soft updates are safe; hard constraints lose F1.
+\item \textbf{Rule of thumb:} soft is the safe default when you do not know whether development error rates hold; hard pays off only when the verifier really is as reliable as believed.
+\item \textbf{Label-free warning:} the share of MATCH answers dropped from 45--47\% (TPC-DI) to 4\% (ChEMBL) for both models. A drop like this signals that the error model no longer applies (diagnostic only).
+\item Cost: Claude, 2{,}493 calls, median 2.2\,s, \$9.94; Qwen2.5-14B on CPU, median 22.9\,s per call.
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Q4: GDC (mapping to a target schema) and calibration}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\textbf{GDC}
+\begin{itemize}\small
+\item Network consensus does not improve ranking (MRR 0.638 for both rules): a negative result.
+\item Our score 0.638 vs.\ Magneto zero-shot retriever 0.619 (not significant).
+\item LLM reranking (local 3B): network policy with 10\% of the calls reaches Hit@1 0.587, as good as reranking every column (0.575), and better than margin selection (0.527).
+\item At 50\% budget, margin selection is better.
+\end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+\textbf{Calibration and abstention}
+\begin{itemize}\small
+\item Calibration roughly halves the Brier score on every domain.
+\item ECE: 0.042 dev, 0.036 ChEMBL, 0.115 OpenData.
+\item A band chosen for 95\% automatic accuracy on dev reaches 0.954 on ChEMBL but 0.915 on OpenData.
+\item Domain shift again: calibrators and error rates must be checked, not assumed.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{What the results support, and what they do not}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\textbf{Supported}
+\begin{itemize}\small
+\item Network inference gives consistent matchings (no violations).
+\item Noisy verdicts must not be used as hard constraints; soft updates are robust.
+\item Error rates must be measured on the policy's own pairs; prompt choice matters more than size.
+\item Network-guided querying helps most at small budgets.
+\end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+\textbf{Not claimed}
+\begin{itemize}\small
+\item Outperforming the strongest pairwise matcher everywhere.
+\item A large or robust gain from real LLMs: the best is +0.020 F1, not significant after correction.
+\item Results on partially overlapping sources beyond GDC.
+\item Generality across many prompts and models (two prompts, one commercial model).
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Conclusion}
+\begin{itemize}
+\item Consistency first: constrained network inference removes contradictions between pairwise decisions.
+\item Treat the LLM as noisy evidence, not as a source of truth: soft, calibrated updates avoid the collapse of hard constraints.
+\item Measure the verifier where it is used: on the pairs it is asked about, in the target domain.
+\item Every match comes with a probability, an abstention option and a replayable decision record, so a downstream agent can decide to act, verify or defer.
+\end{itemize}
+\bigskip
+\centering\small
+Code, logs and all LLM calls: \url{https://github.com/aj24csr1p18-sudo/llm-schema-matching}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,16 @@
+\begin{tabular}{lrrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{Raw score} & \multicolumn{2}{c}{Calibrated} & \multicolumn{2}{c}{Abstain band (dev target)}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Domain & Cand. & Brier & ECE & Brier & ECE & Coverage & Auto-acc.\\
+\midrule
+\multicolumn{8}{l}{\emph{Band [0.18, 0.86], target auto-accuracy 0.95 on dev}}\\
+TPC-DI (dev) & 23,070 & 0.178 & 0.265 & 0.091 & 0.042 & 0.751 & 0.953\\
+ChEMBL & 25,870 & 0.136 & 0.235 & 0.072 & 0.036 & 0.830 & 0.954\\
+OpenData & 58,750 & 0.227 & 0.338 & 0.128 & 0.115 & 0.645 & 0.915\\
+\multicolumn{8}{l}{\emph{Band [0.42, 0.68], target auto-accuracy 0.9 on dev}}\\
+TPC-DI (dev) & 23,070 & 0.178 & 0.265 & 0.091 & 0.042 & 0.925 & 0.900\\
+ChEMBL & 25,870 & 0.136 & 0.235 & 0.072 & 0.036 & 0.944 & 0.923\\
+OpenData & 58,750 & 0.227 & 0.338 & 0.128 & 0.115 & 0.896 & 0.872\\
+\bottomrule
+\end{tabular}
